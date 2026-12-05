@@ -41,7 +41,7 @@ class Kiln::Content::FileTest < Kiln::TestCase
     assert_includes html, %(<p data-md-source="#{relative}:6:1-6:10">Read this.</p>)
   end
 
-  test "a file whose name does not end in .md raises a clear error" do
+  test "a file whose name ends in neither .md nor .html raises a clear error" do
     readme = @dir.join("README")
     readme.write("# Hi\n")
     error = assert_raises(ArgumentError) { Kiln::Content.file(readme) }

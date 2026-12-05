@@ -1,5 +1,5 @@
-# Kiln content layer: Markdown views (.html.md, .html.md.erb), collections of Markdown files with
-# YAML frontmatter, and single Markdown files. Optional and independent of the exporter, so
+# Kiln content layer: Markdown views (.html.md, .html.md.erb), collections of Markdown and HTML
+# files with YAML frontmatter, and single files. Optional and independent of the exporter, so
 # server-rendered Rails apps can use it too. Load it with `require "kiln/content"` after adding the
 # commonmarker and rouge gems. The content page of the docs (docs/app/views/pages/content.html.md)
 # describes every feature; comments here cover only what the code does not show.
@@ -16,6 +16,7 @@ require "action_dispatch"
 require_relative "content/markdown"
 require_relative "content/frontmatter"
 require_relative "content/handlers"
+require_relative "content/headings"
 require_relative "content/entry"
 require_relative "content/collection"
 

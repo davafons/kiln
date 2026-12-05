@@ -1,6 +1,6 @@
 # Markdown
 
-Kiln's Markdown layer renders Markdown views and reads directories of Markdown files with YAML frontmatter. It is optional and separate from the build, so it also works in an app that runs on a server.
+Kiln's Markdown layer renders Markdown views and reads directories of Markdown and HTML files with YAML frontmatter. It is optional and separate from the build, so it also works in an app that runs on a server.
 
 ## Setup
 
@@ -50,7 +50,7 @@ Kiln::Content::Markdown.render_inline("A *short* text.")
 
 ## Collections
 
-A collection is a directory under `content/`. Set `Kiln::Content.root` to use another directory. Each `*.md` file in it is an entry, and `.md.erb` is not read:
+A collection is a directory under `content/`. Set `Kiln::Content.root` to use another directory. Each `*.md` and `*.html` file in it is an entry, and `.md.erb` is not read:
 
 ```markdown
 ---
@@ -73,6 +73,7 @@ post.title                    # frontmatter title, or the slug in title case
 post.published_at             # from the frontmatter or the filename, or nil
 post.body                     # the Markdown without the frontmatter
 post.html                     # the rendered Markdown
+post.headings                 # the h2 and h3 headings, see below
 post[:tags]                   # any frontmatter key
 post.tags                     # the same key by name
 ```
@@ -90,9 +91,36 @@ end
 
 During a build each collection is read once. On a development server it is read again when a file in its directory is added, removed or changed.
 
+## HTML entries
+
+A `*.html` file is an entry whose body is an HTML fragment, for a page built around markup that Markdown cannot hold, such as a hand-drawn SVG. It has the same frontmatter, filename rules, translations and drafts as a Markdown entry. Its `html` is the body as written, except for heading ids:
+
+```html
+---
+title: How search works
+summary: From the query to the result.
+---
+<p>A query goes through three steps.</p>
+<figure><svg viewBox="0 0 780 404">…</svg></figure>
+<h2>The resolver</h2>
+```
+
+`format` is `"md"` or `"html"`. Two files with the same slug, such as `search.md` and `search.html`, fail when the collection loads.
+
+## Headings
+
+`headings` lists the entry's `h2` and `h3` elements in order, for a table of contents:
+
+```ruby
+post.headings
+# => [#<data Heading level=2, id="the-resolver", text="The resolver">, ...]
+```
+
+`text` has no markup and no entities. Every heading has an `id`. Markdown headings get theirs from commonmarker. An HTML heading keeps its own `id`, and one without gets an `id` made the same way: the text lowercased, without punctuation, with spaces as dashes, and `-1`, `-2` appended when another element already has that `id`. Kiln inserts the attribute into the tag and leaves the rest of the HTML as written.
+
 ## Filenames
 
-The filename sets the slug, and can set the date and the locale:
+The filename sets the slug, and can set the date and the locale. The rules are the same for `.html`:
 
 | File | `slug` | `published_at` | `locale` |
 |---|---|---|---|
@@ -122,7 +150,7 @@ Entries with `draft: true` or a future `published_at` are hidden. In development
 
 ## Single files
 
-`Kiln::Content.file(path)` reads one Markdown file from anywhere, such as the repository's README, as an entry:
+`Kiln::Content.file(path)` reads one Markdown or HTML file from anywhere, such as the repository's README, as an entry:
 
 ```ruby
 guide = Kiln::Content.file(Rails.root.join("../CONTRIBUTING.md"))
@@ -131,11 +159,11 @@ guide.html
 guide[:description]
 ```
 
-Its slug follows the same [filename rules](#filenames). A name that does not end in `.md` raises `ArgumentError`. The file is read again when it changes, and once per build.
+Its slug follows the same [filename rules](#filenames). A name that ends in neither `.md` nor `.html` raises `ArgumentError`. The file is read again when it changes, and once per build.
 
 ## Source positions
 
-With source positions on, each block rendered from a `.md` view or entry carries a `data-md-source` attribute, for in-page editors such as [Tensaku](https://tensaku.lostcoords.com):
+With source positions on, each block rendered from a `.md` view or Markdown entry carries a `data-md-source` attribute, for in-page editors such as [Tensaku](https://tensaku.lostcoords.com):
 
 ```ruby
 # config/initializers/kiln.rb

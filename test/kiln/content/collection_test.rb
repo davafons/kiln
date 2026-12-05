@@ -152,6 +152,71 @@ class Kiln::Content::CollectionTest < Kiln::TestCase
     assert_raises(ArgumentError) { Kiln::Content.collection("notes") }
   end
 
+  test "an HTML file is an entry whose body is used as written, with ids added to h2 and h3" do
+    notes = write_notes(
+      "2026-01-05-diagram.html" => <<~HTML,
+        ---
+        title: The diagram
+        summary: One SVG.
+        ---
+        <p>Intro &amp; more.</p>
+        <h2>How it <em>works</em></h2>
+        <svg viewBox='0 0 10 10'><marker id="arrow"></marker></svg>
+        <h3 class="x" id='kept'>Kept</h3>
+        <H2>Arrow</H2>
+        <h4>Not listed</h4>
+      HTML
+      "plain.md" => "## Plain\n"
+    )
+    entry = notes.find("diagram")
+
+    assert_equal [ "html", "The diagram", "One SVG.", Date.new(2026, 1, 5) ], [ entry.format, entry.title, entry.summary, entry.published_at ]
+    assert_equal <<~HTML, entry.html
+      <p>Intro &amp; more.</p>
+      <h2 id="how-it-works">How it <em>works</em></h2>
+      <svg viewBox='0 0 10 10'><marker id="arrow"></marker></svg>
+      <h3 class="x" id='kept'>Kept</h3>
+      <H2 id="arrow-1">Arrow</H2>
+      <h4>Not listed</h4>
+    HTML
+    assert_predicate entry.html, :html_safe?
+    assert_equal %w[diagram plain], notes.map(&:slug)
+  end
+
+  test "headings list h2 and h3 with their level, id and text, for Markdown and HTML" do
+    notes = write_notes(
+      "a.md" => "# Title\n\n## The `find` method\n\n### Q&amp;A\n\n#### Deep\n\n## The `find` method\n",
+      "b.html" => %(<h2 id="x&amp;y">X &amp; <code>Y</code></h2>\n<h3>\n  Spread\n  out\n</h3>\n)
+    )
+    heading = Kiln::Content::Headings::Heading
+
+    assert_equal [
+      heading.new(level: 2, id: "the-find-method", text: "The find method"),
+      heading.new(level: 3, id: "qa", text: "Q&A"),
+      heading.new(level: 2, id: "the-find-method-1", text: "The find method")
+    ], notes.find("a").headings
+    assert_equal [
+      heading.new(level: 2, id: "x&y", text: "X & Y"),
+      heading.new(level: 3, id: "spread-out", text: "Spread out")
+    ], notes.find("b").headings
+  end
+
+  test "HTML entries have translations and drafts, and no source positions" do
+    Kiln::Content.source_positions = true
+    notes = write_notes("a.html" => "<p>One</p>\n", "a.es.html" => "<p>Uno</p>\n", "b.html" => "---\ndraft: true\n---\n<p>Two</p>\n")
+
+    assert_equal %w[a], notes.map(&:slug)
+    assert_equal "<p>Uno</p>\n", notes.find("a").translation(:es).html
+    assert_equal "<p>One</p>\n", notes.find("a").html
+  end
+
+  test "two files with the same slug fail loudly" do
+    write_files("a.md" => "one", "a.html" => "<p>one</p>")
+
+    error = assert_raises(ArgumentError) { Kiln::Content.collection("notes") }
+    assert_includes error.message, %(the same slug "a")
+  end
+
   test "works as a param source" do
     assert_equal [ { slug: "second" }, { slug: "first-post" } ], blog.map { { slug: it.slug } }
   end
@@ -162,4 +227,15 @@ class Kiln::Content::CollectionTest < Kiln::TestCase
 
   private
     def blog = Kiln::Content.collection("blog")
+
+    def write_files(files)
+      Kiln::Content.root = tmp_output
+      tmp_output.join("notes").mkpath
+      files.each { |name, text| tmp_output.join("notes", name).write(text) }
+    end
+
+    def write_notes(files)
+      write_files(files)
+      Kiln::Content.collection("notes")
+    end
 end

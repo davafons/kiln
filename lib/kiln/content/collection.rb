@@ -8,7 +8,11 @@ module Kiln
       def initialize(name, dir)
         @name, @dir = name.to_s, Pathname(dir)
         @stamp = stamp
-        translations, entries = files.map { Entry.new(@name, it) }.partition(&:locale)
+        loaded = files.map { Entry.new(@name, it) }
+        loaded.group_by { [ it.slug, it.locale ] }.each_value do |same|
+          raise ArgumentError, "#{same.map(&:path).to_sentence} have the same slug #{same.first.slug.inspect}" if same.size > 1
+        end
+        translations, entries = loaded.partition(&:locale)
         @entries = entries.sort_by { [ it.published_at&.in_time_zone || Time.at(0), it.slug ] }.reverse
         translations.each { attach(it) }
       end
@@ -28,7 +32,7 @@ module Kiln
       def stale? = stamp != @stamp
 
       private
-        def files = Dir[@dir.join("*.md")].sort
+        def files = Dir[@dir.join("*.{md,html}")].sort
 
         def attach(translation)
           entry = @entries.find { it.slug == translation.slug }

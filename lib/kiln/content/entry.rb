@@ -1,19 +1,20 @@
 module Kiln
   module Content
     class Entry
-      # SLUG.md, or SLUG.LOCALE.md for a translation. A locale is two lowercase letters, optionally
-      # followed by a dash and two uppercase letters: es, ja, pt-BR.
-      FILENAME = /\A(?<name>.+?)(?:\.(?<locale>[a-z]{2}(?:-[A-Z]{2})?))?\.md\z/
+      # SLUG.md or SLUG.html, or SLUG.LOCALE.md for a translation. A locale is two lowercase letters,
+      # optionally followed by a dash and two uppercase letters: es, ja, pt-BR.
+      FILENAME = /\A(?<name>.+?)(?:\.(?<locale>[a-z]{2}(?:-[A-Z]{2})?))?\.(?<format>md|html)\z/
       # A leading YYYY-MM-DD or YYYY-MM date. The slug is the rest of the name, or the whole name when
       # it is only a date. A month-only date means the 1st of that month.
       DATED = /\A(?<date>\d{4}-\d{2}(?:-\d{2})?)(?:-(?<slug>.+))?\z/
 
-      attr_reader :collection, :path, :slug, :locale, :attributes, :body, :published_at
+      # format is "md" or "html". An HTML body is used as written.
+      attr_reader :collection, :path, :slug, :locale, :format, :attributes, :body, :published_at
 
       def initialize(collection, path)
         @collection, @path = collection&.to_s, Pathname(path)
-        match = FILENAME.match(@path.basename.to_s) or raise ArgumentError, "#{@path} is not a Markdown file: its name must end in .md"
-        @locale = match[:locale]
+        match = FILENAME.match(@path.basename.to_s) or raise ArgumentError, "#{@path} is not a content file: its name must end in .md or .html"
+        @locale, @format = match[:locale], match[:format]
         dated = DATED.match(match[:name])
         @slug = (dated && dated[:slug]) || match[:name]
         text = @path.read
@@ -36,10 +37,16 @@ module Kiln
       def scheduled? = published_at.present? && published_at.in_time_zone.future?
       def published? = !draft? && !scheduled?
 
+      def markdown? = format == "md"
+
       def html
-        return Markdown.render(body, path:, line_offset: @frontmatter_lines).html_safe if Content.source_positions
-        @html ||= Markdown.render(body).html_safe
+        return Markdown.render(body, path:, line_offset: @frontmatter_lines).html_safe if markdown? && Content.source_positions
+        rendered
       end
+
+      # The h2 and h3 headings, each with level, id and text. Every one has an id: Markdown headings
+      # get one from commonmarker, and an HTML heading without one gets it from its text.
+      def headings = @headings ||= Headings.list(rendered)
 
       def to_param = slug
       def [](key) = attributes[key.to_s]
@@ -52,6 +59,10 @@ module Kiln
       end
 
       private
+        def rendered
+          @rendered ||= (markdown? ? Markdown.render(body) : Headings.anchor(body)).html_safe
+        end
+
         def filename_date(date)
           Date.iso8601(date.length == 7 ? "#{date}-01" : date)
         rescue Date::Error

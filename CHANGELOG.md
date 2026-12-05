@@ -11,6 +11,12 @@ Added:
   development-only pages in a build (`if Rails.env.local? || ENV["KILN_BUILD"]`) and leave out
   development gems. When the command names a kiln task it is set as Kiln loads, so
   `config/application.rb` sees it after `Bundler.require`.
+- `Kiln::Content` collections read `*.html` files beside `*.md`: the body is an HTML fragment used
+  as written, with the same frontmatter, filename rules, translations and drafts.
+  `Kiln::Content.file` reads `.html` too. Two files with the same slug fail when the collection
+  loads.
+- `Entry#headings` lists the h2 and h3 headings with their level, id and text. An HTML heading
+  without an id gets one made from its text, as commonmarker makes them for Markdown.
 
 ## 0.2.1 (2026-11-15)
 
