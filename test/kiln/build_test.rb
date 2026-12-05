@@ -109,6 +109,17 @@ class Kiln::BuildTest < Kiln::TestCase
     assert_match "post", entry.message
   end
 
+  test "a scoped build writes only the pages under the scope, and Kiln.render reaches the rest" do
+    pages = Kiln::Pages.new.tap { it.scope "/titles.json", "/feed.xml" }
+    config = Kiln::Configuration.new.tap { it.url = Kiln.config.url }
+    result = build(pages:, config:)
+
+    assert result.report.success?, result.report.to_s
+    assert_equal({ "/about" => "About", "/guide" => "Guide" }, JSON.parse(read("titles.json")))
+    assert tmp_output.join("feed.xml").file?
+    %w[index.html about.html posts.html posts/hello-world.html].each { assert_not tmp_output.join(it).exist?, "#{it} is outside the scope" }
+  end
+
   test "collects every render error instead of stopping at the first" do
     pages = Kiln::Pages.new.tap do
       it.params :post, -> { [ { slug: "missing-one" }, { slug: "hello-world" }, { slug: "missing-two" } ] }

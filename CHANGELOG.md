@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+Added:
+
+- `scope "/wiki"` in `Kiln.pages` builds only the routes under the given path prefixes. Routes
+  outside every scope are neither built nor reported as uncovered, and `Kiln::Router#rows` lists
+  them with the status `:outside`. `Kiln.render` and the `not_found` page are not limited by it.
+
 ## 0.2.1 (2026-11-15)
 
 Added:

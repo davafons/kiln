@@ -1,8 +1,9 @@
 module Kiln
   # Walks the app's GET routes and turns them into concrete pages, using the param sources and skips
-  # from Kiln.pages. Routes that need params but have no source are reported as uncovered.
+  # from Kiln.pages. Routes that need params but have no source are reported as uncovered. Routes
+  # outside the scopes in Kiln.pages are listed as :outside and neither built nor reported.
   class Router
-    # status is :built (count pages), :skipped (reason) or :uncovered.
+    # status is :built (count pages), :skipped (reason), :uncovered or :outside.
     Row = Data.define(:name, :path, :status, :count, :reason)
 
     # Framework routes skipped by default, keyed by "controller#action" or a whole "controller".
@@ -58,7 +59,9 @@ module Kiln
       # Explicit declarations win over the defaults. For :built, detail is the param list source.
       def classify(route)
         name = route.name&.to_sym
-        if name && dsl.skips.key?(name)
+        if !dsl.in_scope?(route.path.spec.to_s)
+          [ :outside, nil ]
+        elsif name && dsl.skips.key?(name)
           [ :skipped, dsl.skips[name] || "skipped in config/kiln.rb" ]
         elsif name && dsl.sources.key?(name)
           [ :built, dsl.sources[name] ]

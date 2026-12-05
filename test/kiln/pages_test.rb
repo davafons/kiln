@@ -14,6 +14,14 @@ class Kiln::PagesTest < Kiln::TestCase
     assert_equal %i[post search up], @pages.declared_names
   end
 
+  test "a scope is a path that starts with a slash" do
+    @pages.scope "/wiki/", "/docs"
+
+    assert_equal %w[/wiki /docs], @pages.scopes
+    assert_raises(ArgumentError) { @pages.scope "wiki" }
+    assert_raises(ArgumentError) { @pages.scope :wiki }
+  end
+
   test "params needs a callable" do
     assert_raises(ArgumentError) { @pages.params :post, [ { slug: "a" } ] }
   end

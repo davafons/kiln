@@ -96,6 +96,27 @@ These routes are skipped without a declaration, unless `config/kiln.rb` declares
 
 Mounted Rack apps that are not engines count as ordinary routes.
 
+## Scope
+
+`scope` limits the build to the routes under one or more path prefixes, for a site that is one part of a larger app, such as its internal docs:
+
+```ruby
+Kiln.pages do
+  scope "/wiki"
+  params :wiki_page, -> { Wiki.pages.map { { slug: it.slug } } }
+end
+```
+
+A route is under `/wiki` when the start of its path, before the first param or optional segment, is `/wiki` or starts with `/wiki/`. `/wiki`, `/wiki/:slug` and `/wiki/graph.json` are under it. `/wikipedia` is not, and neither is `(:locale)/wiki`, whose path starts with an optional segment. `scope "/"` covers every route.
+
+Routes outside every scope are not built, need no param source or skip, and their param sources are never called. Inside the scopes, routes are covered as described above. Names in `config/kiln.rb` must still match a GET route, inside the scopes or not.
+
+A scope does not limit what a page can reach:
+
+- [`Kiln.render`](/views#kilnrender) renders any path, so a page inside the scope can be made from pages outside it. Those pages are not written.
+- The [`not_found`](/configuration#not_found) page is rendered to `404.html` wherever its path is.
+- A link from a built page to a page outside the scope is a broken link, since the output has no such file.
+
 ## Redirects
 
 A route that responds with a redirect becomes a rule in `_redirects`:

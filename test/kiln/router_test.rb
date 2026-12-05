@@ -137,6 +137,46 @@ class Kiln::RouterTest < Kiln::TestCase
     assert_match(/:missing .*missing :slug/, messages[4])
   end
 
+  test "a scope builds only the routes under its prefixes and reports none outside" do
+    @pages.scope "/wiki/", "/feed.xml"
+    @pages.params :wiki_page, -> { [ { slug: "fsrs" } ] }
+    @pages.params :post, -> { raise "never called" }
+    router = router_for do
+      root "pages#home"
+      get "wiki", to: "wiki#index", as: :wiki
+      get "wiki/:slug", to: "wiki#show", as: :wiki_page
+      get "wikipedia", to: "pages#wikipedia", as: :wikipedia
+      get "feed.xml", to: "posts#feed", as: :feed
+      get "posts/:slug", to: "posts#show", as: :post
+      get "tags/:tag", to: "tags#show"
+      scope "(:locale)" do
+        get "wiki/about", to: "wiki#about", as: :localized_wiki
+      end
+    end
+
+    assert_equal %w[/wiki /wiki/fsrs /feed.xml], router.pages.map(&:path)
+    assert_equal %i[outside built built outside built outside outside outside], router.rows.map(&:status)
+    assert @report.success?, @report.to_s
+  end
+
+  test "inside a scope, routes are covered as without one" do
+    @pages.scope "/wiki"
+    router = router_for { get "wiki/:slug", to: "wiki#show", as: :wiki_page }
+
+    assert_equal %i[uncovered], router.rows.map(&:status)
+    assert_equal %i[uncovered_route], @report.errors.map(&:kind)
+  end
+
+  test "scope \"/\" covers every route" do
+    @pages.scope "/"
+    router = router_for do
+      root "pages#home"
+      get "about", to: "pages#about", as: :about
+    end
+
+    assert_equal %w[/ /about], router.pages.map(&:path)
+  end
+
   test "dummy app: every GET route is built or skipped" do
     router = Kiln::Router.new(dummy_app.routes, Kiln.pages, report: @report)
 

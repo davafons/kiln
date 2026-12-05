@@ -1,11 +1,34 @@
 module Kiln
-  # Declarations from config/kiln.rb: param sources and skips, keyed by route name.
+  # Declarations from config/kiln.rb: param sources and skips, keyed by route name, and the path
+  # prefixes that limit the build.
   class Pages
-    attr_reader :sources, :skips
+    attr_reader :sources, :skips, :scopes
 
     def initialize
       @sources = {}
       @skips = {}
+      @scopes = []
+    end
+
+    # scope "/wiki"
+    #
+    # Builds only the routes under these prefixes. A route is under "/wiki" when the start of its
+    # path, before the first param or optional segment, is "/wiki" or starts with "/wiki/".
+    def scope(*prefixes)
+      prefixes.each do |prefix|
+        raise ArgumentError, "scope #{prefix.inspect} must be a path that starts with /" unless prefix.is_a?(String) && prefix.start_with?("/")
+
+        @scopes << (prefix == "/" ? prefix : prefix.chomp("/"))
+      end
+    end
+
+    # True for a route path such as "/wiki/:slug(.:format)" under one of the scopes, or for any
+    # path when there are none.
+    def in_scope?(route_path)
+      return true if scopes.empty?
+
+      literal = route_path[/\A[^:*(]*/]
+      scopes.any? { it == "/" || literal == it || literal.start_with?("#{it}/") }
     end
 
     # params :post, -> { Post.all.map { { slug: it.slug } } }

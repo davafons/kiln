@@ -19,7 +19,7 @@ end
 | [`files`](#files) | `{}` | Files to copy that are not routes. |
 | [`verify_skip`](#verify_skip) | `[]` | Selectors the link check ignores. |
 
-Routes with params go in `Kiln.pages`, covered on [Pages](/pages). The Markdown layer has its own settings, covered on [Markdown](/content).
+Routes with params and the build's scope go in `Kiln.pages`, covered on [Pages](/pages). The Markdown layer has its own settings, covered on [Markdown](/content).
 
 ## output
 
@@ -43,6 +43,8 @@ The site's public address, such as `"https://example.com"`.
 ## not_found
 
 The page at this path is rendered to `404.html`, and left out of the normal page list and the sitemap. It may respond with 200 or 404. Any other status is an error.
+
+It is rendered also when its path is outside the [scope](/pages#scope), so its layout must not link to pages the scoped build leaves out.
 
 ## files
 
