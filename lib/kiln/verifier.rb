@@ -20,7 +20,7 @@ module Kiln
 
     private
       def check_page(file)
-        page = page_path(file)
+        page = Links.page_path(file)
         doc = parse(@output.join(file))
         skipped = @skip ? doc.css(@skip).flat_map { [ it, *it.css("*") ] }.to_set : Set.new
 
@@ -74,14 +74,6 @@ module Kiln
 
       def parse(file)
         Nokogiri::HTML5(file.read)
-      end
-
-      # The URL a file is served at: index.html -> /, docs/index.html -> /docs/, now.html -> /now.
-      def page_path(file)
-        path = "/#{file}"
-        return path.delete_suffix("index.html") if File.basename(file) == "index.html"
-
-        path.delete_suffix(".html")
       end
 
       def error(kind, message, page)

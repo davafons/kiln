@@ -109,7 +109,7 @@ module Kiln
       # Everything in the output that is not a rendered page or an asset.
       def write_extras
         write_files
-        writer.copy_public(app.root.join("public"), generated: generated_files)
+        writer.copy_public(app.root.join("public"), generated: generated_files, only: (scoped_public if @pages.scopes.any?))
         Redirects.new(@redirects, host: config.host).write(writer) if @redirects.any?
         write_sitemap if config.url
         write_cname if config.cname
@@ -124,6 +124,15 @@ module Kiln
         rescue Kiln::Error => error
           report.error(:write, error.message, path: "/#{target}")
         end
+      end
+
+      # With a scope, the public/ files under it and the ones a written page or stylesheet points at.
+      # Other public files, such as another part of the app's docs, are not part of the site.
+      def scoped_public
+        public = StaticResolver.new(app.root.join("public"))
+        linked = Links.paths(@stage, host: config.host).filter_map { public.resolve(it)&.to_s }.to_set
+        root = app.root.join("public").expand_path
+        ->(relative) { @pages.in_scope?("/#{relative}") || linked.include?(root.join(relative).to_s) }
       end
 
       # Files Kiln writes on purpose that may also exist in public/ (Rails ships a public/404.html).

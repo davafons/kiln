@@ -129,8 +129,8 @@ class Kiln::BuildTest < Kiln::TestCase
     result = build(pages:, config:)
 
     assert result.report.success?, result.report.to_s
-    pages = result.report.written.select { it.end_with?(".html", ".json") && !it.start_with?("4", "5") }
-    assert_equal %w[wiki.html wiki/card.html wiki/fsrs.html wiki/graph.json wiki/study-day.html], pages.sort
+    assert_equal %w[icon.svg robots.txt sitemap.xml wiki.html wiki/attachment.txt wiki/card.html wiki/fsrs.html wiki/graph.json wiki/study-day.html],
+      result.report.written.sort, "public/ gives only the files under the scope and the ones a page links to"
 
     fsrs = read("wiki/fsrs.html")
     assert_includes fsrs, %(<a href="/wiki/card" class="wikilink">Card</a>'s history)

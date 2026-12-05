@@ -117,6 +117,8 @@ A scope does not limit what a page can reach:
 - The [`not_found`](/configuration#not_found) page is rendered to `404.html` wherever its path is.
 - A link from a built page to a page outside the scope is a broken link, since the output has no such file.
 
+From `public/`, a scoped build copies only the files under a scope and the files that a written page or stylesheet links to, such as `/icon.png` from the layout. Other files in `public/`, such as generated docs for another part of the app, a `_redirects` file or Rails' error pages, are left out and not checked. Set [`not_found`](/configuration#not_found) for a 404 page.
+
 ## Redirects
 
 A route that responds with a redirect becomes a rule in `_redirects`:

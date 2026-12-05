@@ -47,13 +47,15 @@ module Kiln
 
     # Copies public/ into the output, minus public/assets. Files already in the output win, with a
     # warning unless they are listed in `generated` (files Kiln writes on purpose, like 404.html).
-    def copy_public(from, generated: [])
+    # only, when given, is called with each relative path and copies the file when it returns true.
+    def copy_public(from, generated: [], only: nil)
       from = Pathname(from)
       return unless from.directory?
 
       Dir.glob("**/*", File::FNM_DOTMATCH, base: from).sort.each do |relative|
         source = from.join(relative)
         next if source.directory? || relative.start_with?("assets/")
+        next if only && !only.call(relative)
 
         if @output.join(relative).exist?
           @report.warn(:write, "public/#{relative} not copied, a rendered file already exists", path: "/#{relative}") unless generated.include?(relative)

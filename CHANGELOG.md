@@ -7,6 +7,8 @@ Added:
 - `scope "/wiki"` in `Kiln.pages` builds only the routes under the given path prefixes. Routes
   outside every scope are neither built nor reported as uncovered, and `Kiln::Router#rows` lists
   them with the status `:outside`. `Kiln.render` and the `not_found` page are not limited by it.
+  From `public/`, a scoped build copies only the files under a scope and the files a written page
+  or stylesheet links to.
 - `kiln:build` and `kiln:serve` set `ENV["KILN_BUILD"] = "1"`, so an app can route
   development-only pages in a build (`if Rails.env.local? || ENV["KILN_BUILD"]`) and leave out
   development gems. When the command names a kiln task it is set as Kiln loads, so

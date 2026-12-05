@@ -23,7 +23,7 @@ A build runs in this order:
 4. Renders each page through `Rack::MockRequest`, strips CSRF tokens from the HTML, and writes it to a temporary directory next to the output.
 5. Renders the `not_found` page.
 6. Exports the assets the output references: from HTML `href`, `src` and `srcset`, from the importmap, and from CSS `url()` and `@import`.
-7. Copies the `files` option's files, then `public/` without `public/assets`.
+7. Copies the `files` option's files, then `public/` without `public/assets`. With a [scope](/pages#scope), only the public files under it or linked from the output are copied.
 8. Writes `_redirects`, `sitemap.xml`, `robots.txt` and `CNAME` when they apply.
 9. Checks every internal link, anchor and importmap module.
 10. If there are no errors, replaces the output with the temporary directory and writes `tmp/kiln-manifest.json`.
