@@ -17,6 +17,16 @@ module Kiln
       end
     end
 
+    # Characters a browser percent-encodes when it reads a URL, which URI() rejects: anything
+    # outside ASCII, controls, spaces and " < > ` { } | \ ^.
+    UNSAFE = /[^\x21-\x7E]|["<>`{}|\\^]/
+
+    # The URL with those characters percent-encoded as UTF-8, ready for URI(). "#for-食べる" becomes
+    # "#for-%E9%A3%9F%E3%81%B9%E3%82%8B".
+    def self.escape(url)
+      url.gsub(UNSAFE) { it.unpack("C*").map { format("%%%02X", it) }.join }
+    end
+
     # Module URLs in an importmap's imports and scopes, or nil when the JSON is not an importmap.
     def self.importmap(json)
       map = JSON.parse(json)

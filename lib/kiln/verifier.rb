@@ -64,7 +64,7 @@ module Kiln
         url = url.strip
         return if url.empty?
 
-        uri = URI.join("https://#{@host}#{page}", url)
+        uri = URI.join(Links.escape("https://#{@host}#{page}"), Links.escape(url))
         uri if uri.is_a?(URI::HTTP) && uri.host.to_s.downcase == @host
       end
 

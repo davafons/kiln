@@ -63,6 +63,20 @@ class Kiln::VerifierTest < Kiln::TestCase
     ].sort, errors(report).sort
   end
 
+  test "reads hrefs with raw non-ASCII characters and spaces the way a browser does" do
+    report = site(
+      "index.html" => <<~HTML,
+        <a href="#for-食べる">1</a> <a href="/日本語#見出し">2</a> <a href="/%E6%97%A5%E6%9C%AC%E8%AA%9E#%E8%A6%8B%E5%87%BA%E3%81%97">3</a>
+        <a href="/a file.txt">4</a> <a href="/日本語#ない">5</a> <a href="/無い">6</a>
+        <h2 id="for-食べる">For</h2>
+      HTML
+      "日本語.html" => %(<h2 id="見出し">Heading</h2>),
+      "a file.txt" => ""
+    )
+
+    assert_equal [ [ :missing_anchor, "/日本語#ない", "/" ], [ :broken_link, "/無い", "/" ] ].sort, errors(report).sort
+  end
+
   test "reports links to a URL the host redirects" do
     report = site(
       "index.html" => %(<a href="/about/">1</a> <a href="/about.html#team">2</a> <a href="/docs">3</a> <a href="/docs/index.html">4</a>),

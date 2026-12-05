@@ -28,6 +28,12 @@ Added:
   node and its neighbours, and a click follows its link. Circles and labels never overlap and stay
   inside the box. Apps theme it with `--kiln-graph-*` custom properties. It has no dependencies.
 
+Fixed:
+
+- The link check reads an href with raw non-ASCII characters or spaces as a browser does, so
+  `href="#for-食べる"` matches the id `for-食べる` instead of failing as a broken link. The asset
+  export reads such URLs too.
+
 ## 0.2.1 (2026-11-15)
 
 Added:

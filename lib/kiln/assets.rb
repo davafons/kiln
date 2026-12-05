@@ -72,7 +72,7 @@ module Kiln
           ref = (url || import).strip
           next if ref.empty? || ref.match?(EXTERNAL)
 
-          asset_path(URI.join("http://kiln#{css_path}", ref).path)
+          asset_path(URI.join("http://kiln#{css_path}", Links.escape(ref)).path)
         rescue URI::Error
           nil
         end
@@ -80,7 +80,7 @@ module Kiln
 
       # Normalizes a URL to an asset path ("/assets/app-abc.css"), or nil when it isn't one of ours.
       def asset_path(url)
-        uri = URI.parse(url.to_s.strip)
+        uri = URI.parse(Links.escape(url.to_s.strip))
         return if uri.host && uri.host != @host
 
         uri.path if uri.path&.start_with?("#{prefix}/")
