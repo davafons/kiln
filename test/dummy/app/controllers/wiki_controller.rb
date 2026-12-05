@@ -1,19 +1,16 @@
 class WikiController < ActionController::Base
   layout "wiki"
+  before_action { @wiki = Kiln::Content.collection(:wiki) }
 
   def index
-    @pages = wiki.all
   end
 
   def show
-    @page = wiki.find(params[:slug])
-    @backlinks = wiki.backlinks(@page)
+    @page = @wiki.find(params[:slug])
+    @backlinks = @wiki.backlinks(@page)
   end
 
   def graph
-    render json: wiki.graph(:kind)
+    render json: @wiki.graph(:kind)
   end
-
-  private
-    def wiki = Kiln::Content.collection(:wiki)
 end

@@ -22,6 +22,11 @@ Added:
   outside `a`, `code`, `pre`, `svg` and similar elements. A link to an unknown slug gets the class
   `missing`. `Entry#links`, `Entry#missing_links`, `Collection#backlinks` and `Collection#graph`
   expose the links as data.
+- `kiln_link_graph(collection, current:, depth:, limit:, label:, kind:, still:, nonce:)` draws a
+  collection's link graph as an interactive `<svg>` with an inline script and stylesheet, written
+  once per page and carrying the request's CSP nonce. Nodes can be dragged, hovering highlights a
+  node and its neighbours, and a click follows its link. Circles and labels never overlap and stay
+  inside the box. Apps theme it with `--kiln-graph-*` custom properties. It has no dependencies.
 
 ## 0.2.1 (2026-11-15)
 

@@ -2,9 +2,26 @@
 <html>
   <head>
     <title><%= content_for(:title) || "Wiki" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; background: light-dark(#fbfaf7, #17181b); color: light-dark(#26272b, #e6e4df); }
+      body { margin: 0 auto; max-width: 64rem; padding: 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 2rem; }
+      body > nav { grid-column: 1 / -1; }
+      .kiln-graph {
+        --kiln-graph-node: light-dark(#4a6fd1, #7d9cf0);
+        --kiln-graph-node-current: light-dark(#b0532d, #ec8a5c);
+        --kiln-graph-edge-hot: light-dark(#3f8f5a, #74c690);
+        --kiln-graph-halo: light-dark(#ffffff, #222428);
+        background: light-dark(#ffffff, #222428);
+        border-radius: 1rem;
+      }
+      .kiln-graph-node[data-kind="article"] { --kiln-graph-node: light-dark(#3f8f5a, #74c690); }
+      .wiki-mini { height: 290px; }
+      .wiki-map { height: min(70vh, 40rem); }
+    </style>
   </head>
   <body>
     <nav><%= link_to "Wiki", wiki_path %></nav>
-    <main><%= yield %></main>
+    <%= yield %>
   </body>
 </html>

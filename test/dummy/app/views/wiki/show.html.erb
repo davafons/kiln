@@ -1,16 +1,21 @@
 <% content_for :title, @page.title %>
-<h1><%= @page.title %></h1>
-<nav aria-label="Contents">
-  <% @page.headings.each do |heading| %>
-    <a href="#<%= heading.id %>"><%= heading.text %></a>
+<main>
+  <h1><%= @page.title %></h1>
+  <%= @page.html %>
+  <% if @backlinks.any? %>
+    <h2>Linked from</h2>
+    <ul>
+      <% @backlinks.each do |page| %>
+        <li><%= link_to page.title, wiki_page_path(page) %></li>
+      <% end %>
+    </ul>
   <% end %>
-</nav>
-<%= @page.html %>
-<% if @backlinks.any? %>
-  <h2>Linked from</h2>
-  <ul>
-    <% @backlinks.each do |page| %>
-      <li><%= link_to page.title, wiki_page_path(page) %></li>
+</main>
+<aside>
+  <nav aria-label="Contents">
+    <% @page.headings.each do |heading| %>
+      <a href="#<%= heading.id %>"><%= heading.text %></a>
     <% end %>
-  </ul>
-<% end %>
+  </nav>
+  <%= kiln_link_graph @wiki, current: @page, depth: 1, label: :short, class: "wiki-mini" %>
+</aside>

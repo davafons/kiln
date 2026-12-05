@@ -20,6 +20,7 @@ require_relative "content/headings"
 require_relative "content/wikilinks"
 require_relative "content/entry"
 require_relative "content/collection"
+require_relative "content/link_graph"
 
 module Kiln
   module Content
@@ -105,4 +106,5 @@ ActionDispatch::ExceptionWrapper.rescue_responses["Kiln::Content::NotFound"] = :
 ActiveSupport.on_load(:action_view) do
   ActionView::Template.register_template_handler :md, Kiln::Content::Handlers::Markdown
   ActionView::Template.register_template_handler :"md.erb", Kiln::Content::Handlers::MarkdownERB
+  include Kiln::Content::LinkGraph::Helper
 end

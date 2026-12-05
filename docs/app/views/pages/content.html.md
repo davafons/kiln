@@ -185,6 +185,81 @@ end
 
 `links`, `missing_links`, `backlinks` and `graph` raise `Kiln::Error` for a collection without wikilinks.
 
+## Graph view
+
+`kiln_link_graph` draws a collection's link graph as an interactive `<svg>`, with no dependencies: a small inline script runs a force simulation, and an inline stylesheet sets defaults that the app themes with CSS custom properties. Kiln registers the helper on every view when `kiln/content` is loaded, and writes nothing until a view calls it.
+
+```erb
+<%# the whole wiki %>
+<%= kiln_link_graph Kiln::Content.collection(:wiki), label: :short, class: "wiki-map" %>
+
+<%# the page and the pages it links to, or that link to it %>
+<%= kiln_link_graph @wiki, current: @page, depth: 1, limit: 16, label: :short %>
+```
+
+| Option | Default | What it does |
+|---|---|---|
+| `current:` | `nil` | The entry (or slug) to emphasise, drawn larger, with `data-current` and `aria-current="page"`. |
+| `depth:` | `nil` | With `current:`, keeps only the entries within that many links of it. `nil` draws every entry. |
+| `limit:` | `nil` | The most nodes to draw: `current`, then the closest entries, then the best linked. For a hub page that links to everything. |
+| `label:` | `nil` | The attribute for node labels, such as `:short`. Without it, labels are titles. |
+| `kind:` | `:kind` | The attribute written to `data-kind`, for styling by kind. |
+| `still:` | `false` | Settles the layout before painting, as `prefers-reduced-motion: reduce` does. Pass the reader's own motion setting here. |
+| `nonce:` | `true` | The CSP nonce for the inline script and stylesheet: `true` for the request's, a string, or `false` for none. |
+
+The first argument is a collection with wikilinks or the Hash from `Collection#graph`. Other options, such as `class`, `id`, `aria` and `data`, are attributes of the `<svg>`, whose `aria-label` is `Link graph` unless you give one.
+
+In the browser:
+
+- The simulation slows to a stop over about five seconds. The layout fills the box and keeps every circle and label inside it, and circles do not overlap.
+- Hovering a node, or focusing it with the keyboard, highlights it, its edges and its neighbours, and dims the rest.
+- Dragging a node moves it and the graph follows. A click follows the node's link. Each node is an SVG `<a>`, so the keyboard and middle click work.
+- Once the layout settles, labels do not overlap. When there is no room, the label of the hovered node, the current node, the hovered node's neighbours and the best-linked nodes are shown first, and the others are hidden until there is.
+- With reduced motion the layout is computed before it is painted, and nothing animates.
+
+The script and stylesheet are written once per page, beside the first graph. The script draws every graph on the page, and draws graphs it has not drawn when it runs again or on `turbo:load` and `turbo:render`. It has not been tried with Turbo. The `<svg>` holds its data as JSON in `data-kiln-graph`, in the graph's order, so a build writes the same bytes every time. A nonce from the request changes on every render, so a build is byte-stable only when the app sets no nonce generator or passes `nonce: false`.
+
+### Styling the graph
+
+The defaults use the text colour: nodes and edges are tints of `currentColor`, and labels have a halo in the system `Canvas` colour. These custom properties change them, on the graph or on any ancestor:
+
+| Property | Default | Paints |
+|---|---|---|
+| `--kiln-graph-node` | `currentColor` at 55% | Node circles. |
+| `--kiln-graph-node-current` | `currentColor` | The current node, and the focus ring. |
+| `--kiln-graph-edge` | `currentColor` at 22% | Edges. |
+| `--kiln-graph-edge-hot` | `currentColor` | The edges of the hovered node. |
+| `--kiln-graph-label` | `currentColor` | Labels. |
+| `--kiln-graph-label-size` | `11px` | Label font size. |
+| `--kiln-graph-halo` | `Canvas` | The outline of circles and labels. Set it to the graph's background. |
+| `--kiln-graph-dim` | `0.25` | The opacity of what is not highlighted while hovering. |
+
+Every default rule is inside `:where()`, so any rule of the app wins. The graph is 100% wide and `18rem` tall; set `height` on it to change that. The parts:
+
+| Selector | Element |
+|---|---|
+| `.kiln-graph` | The `<svg>`. `[data-dim]` while a node is hovered. |
+| `.kiln-graph-node` | A node: an `<a>` with a `<circle>` and a `<title>`. `[data-kind]`, `[data-current]`, `[data-hot]`. |
+| `.kiln-graph-edge` | An edge: a `<line>`. `[data-hot]`. |
+| `.kiln-graph-label` | A node's label: a `<text>` in a layer above every node. `[data-kind]`, `[data-current]`, `[data-hot]`, and `[data-hidden]` when it has no room. |
+
+A themed graph, with light and dark colours and articles in green:
+
+```css
+.kiln-graph {
+  --kiln-graph-node: light-dark(#4a6fd1, #7d9cf0);
+  --kiln-graph-node-current: light-dark(#b0532d, #ec8a5c);
+  --kiln-graph-edge-hot: light-dark(#3f8f5a, #74c690);
+  --kiln-graph-halo: light-dark(#ffffff, #222428);
+  background: light-dark(#ffffff, #222428);
+  border-radius: 1rem;
+  height: 290px;
+}
+.kiln-graph-node[data-kind="article"] { --kiln-graph-node: light-dark(#3f8f5a, #74c690); }
+```
+
+Kiln checks no link drawn by the script: the links come from the same graph as the page's own links, which a build does check.
+
 ## Filenames
 
 The filename sets the slug, and can set the date and the locale. The rules are the same for `.html`:

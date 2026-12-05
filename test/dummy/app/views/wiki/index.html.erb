@@ -1,6 +1,9 @@
-<h1>Wiki</h1>
-<ul>
-  <% @pages.each do |page| %>
-    <li><%= link_to page.title, wiki_page_path(page) %></li>
-  <% end %>
-</ul>
+<main style="grid-column: 1 / -1">
+  <h1>Wiki</h1>
+  <%= kiln_link_graph @wiki, label: :short, class: "wiki-map", aria: { label: "Every page and its links" } %>
+  <ul>
+    <% @wiki.each do |page| %>
+      <li><%= link_to page.title, wiki_page_path(page) %></li>
+    <% end %>
+  </ul>
+</main>
