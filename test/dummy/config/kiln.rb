@@ -10,5 +10,6 @@ end
 Kiln.pages do
   params :post, -> { Post.all.map { { slug: it.slug } } }
   params :contact, locale: [ nil, "es", "ja" ]
+  params :wiki_page, -> { Kiln::Content.collection(:wiki).map { { slug: it.slug } } }
   skip :search, reason: "dynamic"
 end

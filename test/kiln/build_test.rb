@@ -120,6 +120,34 @@ class Kiln::BuildTest < Kiln::TestCase
     %w[index.html about.html posts.html posts/hello-world.html].each { assert_not tmp_output.join(it).exist?, "#{it} is outside the scope" }
   end
 
+  test "a scoped build writes the wiki alone, with its wikilinks, headings, backlinks and graph" do
+    pages = Kiln::Pages.new.tap do
+      it.scope "/wiki"
+      it.params :wiki_page, Kiln.pages.sources[:wiki_page]
+    end
+    config = Kiln::Configuration.new.tap { it.url = Kiln.config.url }
+    result = build(pages:, config:)
+
+    assert result.report.success?, result.report.to_s
+    pages = result.report.written.select { it.end_with?(".html", ".json") && !it.start_with?("4", "5") }
+    assert_equal %w[wiki.html wiki/card.html wiki/fsrs.html wiki/graph.json wiki/study-day.html], pages.sort
+
+    fsrs = read("wiki/fsrs.html")
+    assert_includes fsrs, %(<a href="/wiki/card" class="wikilink">Card</a>'s history)
+    assert_includes fsrs, %(<a href="/wiki/study-day" class="wikilink">study days</a>)
+    assert_includes fsrs, %(<a href="/wiki/card#states" class="wikilink">new state</a>)
+    assert_includes fsrs, %(<code>[[not-a-link]]</code>)
+    assert_includes fsrs, %(<a href="#how-it-works">How it works</a>)
+    card = read("wiki/card.html")
+    assert_includes card, %(<h2 id="states">States</h2>)
+    assert_includes card, %(<text x="1" y="5">[[not-a-link]]</text>)
+    assert_includes card, %(<li><a href="/wiki/fsrs">FSRS</a></li>), "fsrs links to card, so card lists it"
+
+    graph = JSON.parse(read("wiki/graph.json"))
+    assert_equal %w[card fsrs study-day], graph["nodes"].map { it["slug"] }.sort
+    assert_equal [ %w[card fsrs], %w[fsrs study-day] ], graph["edges"].map { [ it["from"], it["to"] ] }.sort
+  end
+
   test "collects every render error instead of stopping at the first" do
     pages = Kiln::Pages.new.tap do
       it.params :post, -> { [ { slug: "missing-one" }, { slug: "hello-world" }, { slug: "missing-two" } ] }

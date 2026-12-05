@@ -16,6 +16,12 @@ module Kiln
 
     def dummy_app = Rails.application
 
+    # Kiln::Content.reset! also clears the dummy app's wikilinks for its wiki, so this loads them again.
+    def reset_content!
+      Kiln::Content.reset!
+      load Rails.root.join("config/initializers/wiki.rb").to_s
+    end
+
     # Replaces a module method for the block, such as Kiln::Processors::StripCSRF.call, to observe or
     # change what a build renders.
     def replace_method(object, name, replacement)

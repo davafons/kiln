@@ -17,6 +17,11 @@ Added:
   loads.
 - `Entry#headings` lists the h2 and h3 headings with their level, id and text. An HTML heading
   without an id gets one made from its text, as commonmarker makes them for Markdown.
+- `Kiln::Content.wikilinks(:wiki) { |slug| url }` turns on wikilinks for a collection:
+  `[[slug]]`, `[[slug#anchor]]`, `[[slug|text]]` and `[[#anchor]]` become links in `Entry#html`,
+  outside `a`, `code`, `pre`, `svg` and similar elements. A link to an unknown slug gets the class
+  `missing`. `Entry#links`, `Entry#missing_links`, `Collection#backlinks` and `Collection#graph`
+  expose the links as data.
 
 ## 0.2.1 (2026-11-15)
 

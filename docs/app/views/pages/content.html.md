@@ -118,6 +118,73 @@ post.headings
 
 `text` has no markup and no entities. Every heading has an `id`. Markdown headings get theirs from commonmarker. An HTML heading keeps its own `id`, and one without gets an `id` made the same way: the text lowercased, without punctuation, with spaces as dashes, and `-1`, `-2` appended when another element already has that `id`. Kiln inserts the attribute into the tag and leaves the rest of the HTML as written.
 
+## Wikilinks
+
+A collection can link its entries to each other with wikilinks, for a wiki or a set of notes. They are off until the app turns them on for a collection, with a block that returns an entry's URL from its slug:
+
+```ruby
+# config/initializers/wiki.rb
+Kiln::Content.wikilinks(:wiki) { Rails.application.routes.url_helpers.wiki_page_path(it) }
+```
+
+Then these become links in `html`, in Markdown and HTML entries:
+
+| Written | Links to | Link text |
+|---|---|---|
+| `[[fsrs]]` | `/wiki/fsrs` | the entry's title |
+| `[[fsrs\|the scheduler]]` | `/wiki/fsrs` | `the scheduler` |
+| `[[fsrs#how-it-works]]` | `/wiki/fsrs#how-it-works` | the entry's title |
+| `[[#how-it-works]]` | the same entry's `#how-it-works` | the entry's title |
+
+```html
+<a href="/wiki/fsrs" class="wikilink">FSRS</a>
+<a href="/wiki/nope" class="wikilink missing">nope</a>
+```
+
+- A slug that matches no visible entry, such as a draft during a build, still links to its URL, with the class `missing` for the app to style. A build reports that link as broken, and an anchor that does not exist as a missing anchor.
+- Text inside `a`, `code`, `pre`, `svg`, `math`, `kbd`, `samp`, `script`, `style`, `textarea`, `template` and comments is left alone, so code can show `[[x]]`.
+- Link text is plain text, without markup. In a Markdown table cell, write `[[fsrs\|text]]`, since `|` separates the cells.
+- An anchor is an element `id` as written. Heading ids are described in [Headings](#headings).
+- A translation's wikilinks go to the same URLs as the entry's.
+- Kiln adds the links and nothing else. Styles, and any drawing of the graph, belong to the app.
+
+The links are also data:
+
+```ruby
+wiki = Kiln::Content.collection(:wiki)
+page = wiki.find("fsrs")
+
+page.links            # => ["card", "study-day"], the slugs of the entries it links to
+page.missing_links    # => ["nope", "card#no-such-section"]
+wiki.backlinks(page)  # the visible entries that link to it
+wiki.graph(:kind)     # nodes and edges, see below
+```
+
+`links` counts wikilinks and any `<a href>` equal to an entry's URL, with or without an anchor, and leaves out the entry itself. `missing_links` lists wikilinks to unknown slugs, and links to an entry's anchor that has no element with that `id`. A test can check every page with it:
+
+```ruby
+test "every wikilink and anchor resolves" do
+  Kiln::Content.collection(:wiki).each { assert_empty it.missing_links, it.slug }
+end
+```
+
+`graph(*attributes)` returns plain data for the app to render as JSON. Nodes are the visible entries in the collection's order, with `slug`, `title`, `url` and the named attributes: frontmatter keys or entry methods, `nil` when absent. Edges join two entries when either links to the other, once per pair, with `from` and `to` in slug order:
+
+```ruby
+def graph
+  render json: Kiln::Content.collection(:wiki).graph(:kind)
+end
+```
+
+```json
+{
+  "nodes": [ { "slug": "card", "title": "Card", "url": "/wiki/card", "kind": "concept" }, … ],
+  "edges": [ { "from": "card", "to": "fsrs" }, … ]
+}
+```
+
+`links`, `missing_links`, `backlinks` and `graph` raise `Kiln::Error` for a collection without wikilinks.
+
 ## Filenames
 
 The filename sets the slug, and can set the date and the locale. The rules are the same for `.html`:

@@ -3,14 +3,14 @@ require "kiln/content"
 
 class Kiln::Content::FileTest < Kiln::TestCase
   setup do
-    Kiln::Content.reset!
+    reset_content!
     @dir = Pathname(Dir.mktmpdir)
     @path = @dir.join("CONTRIBUTING.md")
     @path.write("---\ntitle: Contribute\n---\n# Contribute\n\nRead this.\n")
   end
 
   teardown do
-    Kiln::Content.reset!
+    reset_content!
     FileUtils.rm_rf(@dir)
   end
 

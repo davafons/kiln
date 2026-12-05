@@ -17,6 +17,9 @@ Rails.application.routes.draw do
   # Development-only, like an app's internal docs. The kiln tasks set KILN_BUILD, so builds include it.
   if Rails.env.local? || ENV["KILN_BUILD"]
     get "dev-notes", to: "pages#dev_notes", as: :dev_notes
+    get "wiki", to: "wiki#index", as: :wiki
+    get "wiki/graph.json", to: "wiki#graph", as: :wiki_graph, defaults: { format: :json }
+    get "wiki/:slug", to: "wiki#show", as: :wiki_page
   end
   mount ->(env) { [ 200, { "content-type" => "text/plain" }, [ "pong" ] ] }, at: "/ping.txt"
 

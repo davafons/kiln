@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Wiki" %></title>
+  </head>
+  <body>
+    <nav><%= link_to "Wiki", wiki_path %></nav>
+    <main><%= yield %></main>
+  </body>
+</html>

@@ -11,8 +11,9 @@ module Kiln
       # format is "md" or "html". An HTML body is used as written.
       attr_reader :collection, :path, :slug, :locale, :format, :attributes, :body, :published_at
 
-      def initialize(collection, path)
-        @collection, @path = collection&.to_s, Pathname(path)
+      # siblings is the Collection the entry belongs to, which resolves its wikilinks.
+      def initialize(collection, path, siblings: nil)
+        @collection, @path, @siblings = collection&.to_s, Pathname(path), siblings
         match = FILENAME.match(@path.basename.to_s) or raise ArgumentError, "#{@path} is not a content file: its name must end in .md or .html"
         @locale, @format = match[:locale], match[:format]
         dated = DATED.match(match[:name])
@@ -40,13 +41,27 @@ module Kiln
       def markdown? = format == "md"
 
       def html
-        return Markdown.render(body, path:, line_offset: @frontmatter_lines).html_safe if markdown? && Content.source_positions
-        rendered
+        if markdown? && Content.source_positions
+          html = Markdown.render(body, path:, line_offset: @frontmatter_lines).html_safe
+          return wikilink_url ? Wikilinks.resolve(self, html, @siblings, wikilink_url).html : html
+        end
+        wikilink_url ? linked.html : rendered
       end
 
       # The h2 and h3 headings, each with level, id and text. Every one has an id: Markdown headings
       # get one from commonmarker, and an HTML heading without one gets it from its text.
-      def headings = @headings ||= Headings.list(rendered)
+      def headings = @headings ||= Headings.list(wikilink_url ? linked.html : rendered)
+
+      # The id of every element in html, for checking links to its anchors.
+      def ids = @ids ||= rendered.scan(Headings::ID).map { CGI.unescapeHTML(it.compact.first) }.to_set
+
+      # Slugs of the visible entries this entry links to, by wikilink or by an href equal to an
+      # entry's URL, without its own slug. Needs Kiln::Content.wikilinks for the collection.
+      def links = linked.links
+
+      # Wikilinks to slugs with no visible entry ("slug"), and links to an entry's anchor that it
+      # has no element for ("slug#anchor").
+      def missing_links = linked.missing
 
       def to_param = slug
       def [](key) = attributes[key.to_s]
@@ -61,6 +76,15 @@ module Kiln
       private
         def rendered
           @rendered ||= (markdown? ? Markdown.render(body) : Headings.anchor(body)).html_safe
+        end
+
+        def wikilink_url = @siblings && Content.wikilink_url(collection)
+
+        def linked
+          @linked ||= begin
+            url = wikilink_url or raise Kiln::Error, "#{path} has no wikilinks. Turn them on with Kiln::Content.wikilinks(:#{collection || "name"}) { ... }"
+            Wikilinks.resolve(self, rendered, @siblings, url)
+          end
         end
 
         def filename_date(date)

@@ -17,6 +17,7 @@ require_relative "content/markdown"
 require_relative "content/frontmatter"
 require_relative "content/handlers"
 require_relative "content/headings"
+require_relative "content/wikilinks"
 require_relative "content/entry"
 require_relative "content/collection"
 
@@ -51,6 +52,18 @@ module Kiln
         end
       end
 
+      # Turns on wikilinks for the collection with this name. The block returns an entry's URL from
+      # its slug:
+      #
+      #   Kiln::Content.wikilinks(:wiki) { "/wiki/#{it}" }
+      def wikilinks(name, &url)
+        raise ArgumentError, "wikilinks :#{name} needs a block that returns an entry's URL from its slug" unless url
+
+        wikilink_urls[name.to_s] = url
+      end
+
+      def wikilink_url(name) = wikilink_urls[name.to_s]
+
       # One Markdown file anywhere, such as a README or CONTRIBUTING.md, as an entry with
       # frontmatter, html and source positions. Read again when the file changes, once per build.
       def file(path)
@@ -68,6 +81,7 @@ module Kiln
         @root = @show_drafts = @source_positions = nil
         @collections = {}
         @files = {}
+        @wikilink_urls = {}
       end
 
       private
@@ -77,6 +91,10 @@ module Kiln
 
         def files
           @files ||= {}
+        end
+
+        def wikilink_urls
+          @wikilink_urls ||= {}
         end
     end
   end

@@ -3,12 +3,12 @@ require "kiln/content"
 
 class Kiln::Content::CollectionTest < Kiln::TestCase
   setup do
-    Kiln::Content.reset!
+    reset_content!
     Kiln::Content.root = Pathname(__dir__).join("fixtures/content")
     Kiln::Content.show_drafts = false
   end
 
-  teardown { Kiln::Content.reset! }
+  teardown { reset_content! }
 
   test "all returns visible entries, newest first" do
     assert_equal %w[second first-post], blog.all.map(&:slug)
