@@ -4,6 +4,8 @@
     <title><%= content_for(:title) || "Wiki" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <meta name="turbo-refresh-method" content="morph">
+    <%= javascript_importmap_tags %>
     <style>
       :root { color-scheme: light dark; font-family: system-ui, sans-serif; background: light-dark(#fbfaf7, #17181b); color: light-dark(#26272b, #e6e4df); }
       body { margin: 0 auto; max-width: 64rem; padding: 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 2rem; }

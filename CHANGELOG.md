@@ -25,10 +25,12 @@ Added:
   `missing`. `Entry#links`, `Entry#missing_links`, `Collection#backlinks` and `Collection#graph`
   expose the links as data.
 - `kiln_link_graph(collection, current:, depth:, limit:, label:, kind:, still:, nonce:)` draws a
-  collection's link graph as an interactive `<svg>` with an inline script and stylesheet, written
-  once per page and carrying the request's CSP nonce. Nodes can be dragged, hovering highlights a
-  node and its neighbours, and a click follows its link. Circles and labels never overlap and stay
-  inside the box. Apps theme it with `--kiln-graph-*` custom properties. It has no dependencies.
+  collection's link graph with an inline script and stylesheet, written once per page and carrying
+  the request's CSP nonce. Each node is an HTML link over an `<svg>` of edges, so Turbo, prefetch,
+  focus and middle click treat it as any other link, and a Turbo morph keeps the drawing. Nodes can
+  be dragged, hovering highlights a node and its neighbours, and dots and labels stay inside the
+  box without overlapping. Apps theme it with `--kiln-graph-*` custom properties, and forced
+  colours mode uses system colours. It has no dependencies.
 - `Kiln::Content.order(:wiki, by: [ :kind, :part, :title ])` sorts a collection by frontmatter
   keys or entry methods instead of newest first. A missing value sorts last and the slug breaks
   ties. `Collection#previous(entry)` and `Collection#next(entry)` return the neighbouring visible

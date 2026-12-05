@@ -1,12 +1,13 @@
 module Kiln
   module Content
-    # An interactive view of Collection#graph: an <svg> drawn by a small inline script, styled by
-    # an inline stylesheet that apps theme with CSS custom properties. No dependencies.
+    # An interactive view of Collection#graph: a box of HTML links over an <svg> of edges, drawn by
+    # a small inline script and styled by an inline stylesheet that apps theme with CSS custom
+    # properties. No dependencies.
     module LinkGraph
       SCRIPT = File.read(File.join(__dir__, "link_graph.js")).freeze
       STYLE = File.read(File.join(__dir__, "link_graph.css")).freeze
 
-      # The nodes and edges an svg draws: Collection#graph (or a Hash with its shape), cut to the
+      # The nodes and edges a graph draws: Collection#graph (or a Hash with its shape), cut to the
       # entries within depth links of current and to the limit closest, best-linked nodes. degree
       # counts links in the whole graph. Nodes keep the graph's order.
       def self.data(graph, current: nil, depth: nil, limit: nil, label: nil, kind: nil)
@@ -47,23 +48,23 @@ module Kiln
         # name the node attributes for the label and for data-kind. depth: nil draws the whole
         # graph. still: true settles the layout before painting, as prefers-reduced-motion does.
         # The script and stylesheet are written once per page, with the request's CSP nonce
-        # unless nonce: is false or a nonce of the app's own. Other options are svg attributes.
+        # unless nonce: is false or a nonce of the app's own. Other options are attributes of the box.
         def kiln_link_graph(source, current: nil, depth: nil, limit: nil, label: nil, kind: :kind, still: false, nonce: true, **options)
           current = current.respond_to?(:slug) ? current.slug : current&.to_s
           graph = source.respond_to?(:graph) ? source.graph(*[ label, kind ].compact) : source
           data = LinkGraph.data(graph, current:, depth:, limit:, label:, kind:)
-          svg = tag.svg(
+          box = tag.div(
             **options.except(:class, :aria, :data),
             class: [ "kiln-graph", options[:class] ],
-            role: "img",
+            role: "group",
             aria: { label: "Link graph" }.merge(options[:aria] || {}),
             data: { kiln_graph: data, current:, still: (true if still) }.merge(options[:data] || {})
           )
-          return svg if @kiln_link_graph_assets
+          return box if @kiln_link_graph_assets
 
           @kiln_link_graph_assets = true
           nonce = content_security_policy_nonce if nonce == true
-          safe_join([ tag.style(LinkGraph::STYLE.html_safe, nonce: nonce || nil), svg, javascript_tag(LinkGraph::SCRIPT, nonce: nonce || nil) ], "\n")
+          safe_join([ tag.style(LinkGraph::STYLE.html_safe, nonce: nonce || nil), box, javascript_tag(LinkGraph::SCRIPT, nonce: nonce || nil) ], "\n")
         end
       end
     end

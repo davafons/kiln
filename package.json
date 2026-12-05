@@ -1,0 +1,9 @@
+{
+  "name": "kiln-browser-tests",
+  "private": true,
+  "description": "Browser tests for Kiln's development only. The gem ships no JavaScript build step.",
+  "type": "module",
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

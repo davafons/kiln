@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Runs the Playwright specs in test/browser. Installs Playwright and its browsers on first use.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+[ -d node_modules/playwright ] || npm install --no-audit --no-fund
+npx playwright install chromium webkit >/dev/null
+exec npx playwright test "$@"

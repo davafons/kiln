@@ -130,7 +130,8 @@ class Kiln::BuildTest < Kiln::TestCase
 
     assert result.report.success?, result.report.to_s
     assert_equal %w[icon.svg robots.txt sitemap.xml wiki.html wiki/attachment.txt wiki/card.html wiki/fsrs.html wiki/graph.json wiki/study-day.html],
-      result.report.written.sort, "public/ gives only the files under the scope and the ones a page links to"
+      result.report.written.grep_v(%r{\Aassets/}).sort, "public/ gives only the files under the scope and the ones a page links to"
+    assert_includes result.report.written.map { it.sub(/-\h+(?=\.js\z)/, "") }, "assets/turbo.min.js", "the wiki's importmap ships with it"
 
     fsrs = read("wiki/fsrs.html")
     assert_includes fsrs, %(<a href="/wiki/card" class="wikilink">Card</a>'s history)

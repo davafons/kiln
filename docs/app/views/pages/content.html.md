@@ -215,7 +215,7 @@ end
 
 ## Graph view
 
-`kiln_link_graph` draws a collection's link graph as an interactive `<svg>`, with no dependencies: a small inline script runs a force simulation, and an inline stylesheet sets defaults that the app themes with CSS custom properties. Kiln registers the helper on every view when `kiln/content` is loaded, and writes nothing until a view calls it.
+`kiln_link_graph` draws a collection's link graph as an interactive box of links over an `<svg>` of edges, with no dependencies: a small inline script runs a force simulation, and an inline stylesheet sets defaults that the app themes with CSS custom properties. Kiln registers the helper on every view when `kiln/content` is loaded, and writes nothing until a view calls it.
 
 ```erb
 <%# the whole wiki %>
@@ -235,41 +235,43 @@ end
 | `still:` | `false` | Settles the layout before painting, as `prefers-reduced-motion: reduce` does. Pass the reader's own motion setting here. |
 | `nonce:` | `true` | The CSP nonce for the inline script and stylesheet: `true` for the request's, a string, or `false` for none. |
 
-The first argument is a collection with wikilinks or the Hash from `Collection#graph`. Other options, such as `class`, `id`, `aria` and `data`, are attributes of the `<svg>`, whose `aria-label` is `Link graph` unless you give one.
+The first argument is a collection with wikilinks or the Hash from `Collection#graph`. Other options, such as `class`, `id`, `aria` and `data`, are attributes of the box, a `<div role="group">` whose `aria-label` is `Link graph` unless you give one.
 
 In the browser:
 
-- The simulation slows to a stop over about five seconds. The layout fills the box and keeps every circle and label inside it, and circles do not overlap.
+- Each node is an HTML `<a>` named by the entry's title, placed over an `<svg>` of edges hidden from assistive technology. Turbo follows it as any other link, and focus rings, middle click and prefetch work as they do on any link.
+- The simulation slows to a stop over about five seconds. It runs in a square stretched to the box, so the layout fills a box of any shape, and resizing the box only repaints it. Each dot and label is a box kept inside the graph, and boxes push each other apart, so dots do not overlap.
 - Hovering a node, or focusing it with the keyboard, highlights it, its edges and its neighbours, and dims the rest.
-- Dragging a node moves it and the graph follows. A click follows the node's link. Each node is an SVG `<a>`, so the keyboard and middle click work.
+- Dragging a node moves it and the graph follows. A drag of more than 4 pixels does not follow the link; a click does.
 - Once the layout settles, labels do not overlap. When there is no room, the label of the hovered node, the current node, the hovered node's neighbours and the best-linked nodes are shown first, and the others are hidden until there is.
 - With reduced motion the layout is computed before it is painted, and nothing animates.
 
-The script and stylesheet are written once per page, beside the first graph. The script draws every graph on the page, and draws graphs it has not drawn when it runs again or on `turbo:load` and `turbo:render`. It has not been tried with Turbo. The `<svg>` holds its data as JSON in `data-kiln-graph`, in the graph's order, so a build writes the same bytes every time. A nonce from the request changes on every render, so a build is byte-stable only when the app sets no nonce generator or passes `nonce: false`.
+The script and stylesheet are written once per page, beside the first graph. The script draws every graph on the page, and draws graphs it has not drawn when it runs again or on `turbo:load`, `turbo:render` and `turbo:morph`. The server renders the box empty, so a Turbo refresh by morphing leaves a drawn graph alone while its data, `current` and `still` are the same, and draws it again when they change. The box holds its data as JSON in `data-kiln-graph`, in the graph's order, so a build writes the same bytes every time. A nonce from the request changes on every render, so a build is byte-stable only when the app sets no nonce generator or passes `nonce: false`.
 
 ### Styling the graph
 
-The defaults use the text colour: nodes and edges are tints of `currentColor`, and labels have a halo in the system `Canvas` colour. These custom properties change them, on the graph or on any ancestor:
+The defaults use the text colour: nodes and edges are tints of `currentColor`, and labels sit on a plate in the system `Canvas` colour. These custom properties change them, on the graph or on any ancestor:
 
 | Property | Default | Paints |
 |---|---|---|
-| `--kiln-graph-node` | `currentColor` at 55% | Node circles. |
+| `--kiln-graph-node` | `currentColor` at 55% | Node dots. |
 | `--kiln-graph-node-current` | `currentColor` | The current node, and the focus ring. |
 | `--kiln-graph-edge` | `currentColor` at 22% | Edges. |
 | `--kiln-graph-edge-hot` | `currentColor` | The edges of the hovered node. |
 | `--kiln-graph-label` | `currentColor` | Labels. |
 | `--kiln-graph-label-size` | `11px` | Label font size. |
-| `--kiln-graph-halo` | `Canvas` | The outline of circles and labels. Set it to the graph's background. |
+| `--kiln-graph-halo` | `Canvas` | The ring around dots and the plate under labels. Set it to the graph's background. |
 | `--kiln-graph-dim` | `0.25` | The opacity of what is not highlighted while hovering. |
 
-Every default rule is inside `:where()`, so any rule of the app wins. The graph is 100% wide and `18rem` tall; set `height` on it to change that. The parts:
+Every default rule is inside `:where()`, so any rule of the app wins. In forced colours mode the graph uses system colours (`CanvasText`, `GrayText`, `Highlight`, `Canvas`) over the app's. The graph is 100% wide and `18rem` tall; set `height` on it to change that. The parts:
 
 | Selector | Element |
 |---|---|
-| `.kiln-graph` | The `<svg>`. `[data-dim]` while a node is hovered. |
-| `.kiln-graph-node` | A node: an `<a>` with a `<circle>` and a `<title>`. `[data-kind]`, `[data-current]`, `[data-hot]`. |
+| `.kiln-graph` | The box. `[data-dim]` while a node is hovered. |
+| `.kiln-graph-node` | A node: an `<a>` whose `::before` is its dot. `[data-kind]`, `[data-current]`, `[data-hot]`. |
+| `.kiln-graph-label` | A node's label: a `<span>` in its `<a>`. `[data-hidden]` when it has no room. |
+| `.kiln-graph-edges` | The `<svg>` of edges. |
 | `.kiln-graph-edge` | An edge: a `<line>`. `[data-hot]`. |
-| `.kiln-graph-label` | A node's label: a `<text>` in a layer above every node. `[data-kind]`, `[data-current]`, `[data-hot]`, and `[data-hidden]` when it has no room. |
 
 A themed graph, with light and dark colours and articles in green:
 

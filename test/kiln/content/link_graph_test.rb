@@ -41,15 +41,16 @@ class Kiln::Content::LinkGraphTest < Kiln::TestCase
       Kiln::Content::LinkGraph.data(JSON.parse(GRAPH.to_json), current: "b", depth: 1)
   end
 
-  test "kiln_link_graph renders an svg with its data, and the script and stylesheet once per page" do
+  test "kiln_link_graph renders a box with its data, and the script and stylesheet once per page" do
     html = render_graphs(<<~ERB)
       <%= kiln_link_graph graph, current: "b", depth: 1, label: :short, class: "mini", aria: { label: "Nearby" } %>
       <%= kiln_link_graph graph, still: true, id: "map" %>
     ERB
-    first, second = Nokogiri::HTML5.fragment(html).css("svg")
+    first, second = Nokogiri::HTML5.fragment(html).css(".kiln-graph")
 
     assert_equal "kiln-graph mini", first["class"]
-    assert_equal [ "img", "Nearby", "b" ], [ first["role"], first["aria-label"], first["data-current"] ]
+    assert_equal "div", first.name
+    assert_equal [ "group", "Nearby", "b" ], [ first["role"], first["aria-label"], first["data-current"] ]
     assert_equal Kiln::Content::LinkGraph.data(GRAPH, current: "b", depth: 1, label: :short, kind: :kind).deep_stringify_keys, JSON.parse(first["data-kiln-graph"])
     assert_equal [ "map", "Link graph", "true", nil ], [ second["id"], second["aria-label"], second["data-still"], second["data-current"] ]
     assert_equal 1, html.scan("<style>").size
@@ -72,10 +73,10 @@ class Kiln::Content::LinkGraphTest < Kiln::TestCase
 
   test "a collection with wikilinks draws its own graph" do
     html = Kiln::Renderer.new(dummy_app, host: "localhost").get("/wiki/fsrs").body
-    svg = Nokogiri::HTML5(html).at_css("svg.kiln-graph")
+    box = Nokogiri::HTML5(html).at_css(".kiln-graph")
 
-    assert_equal "fsrs", svg["data-current"]
-    assert_equal %w[study-day card fsrs], JSON.parse(svg["data-kiln-graph"])["nodes"].pluck("id")
+    assert_equal "fsrs", box["data-current"]
+    assert_equal %w[study-day card fsrs], JSON.parse(box["data-kiln-graph"])["nodes"].pluck("id")
   end
 
   private

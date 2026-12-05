@@ -14,3 +14,4 @@
 /docs/app/assets/builds/*
 !/docs/app/assets/builds/.keep
 /docs/.bundle/
+/node_modules/

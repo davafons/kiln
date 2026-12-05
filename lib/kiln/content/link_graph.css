@@ -1,12 +1,17 @@
-:where(.kiln-graph) { display: block; width: 100%; height: 18rem; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+:where(.kiln-graph) { position: relative; display: block; width: 100%; height: 18rem; overflow: hidden; direction: ltr; user-select: none; -webkit-user-select: none; }
+:where(.kiln-graph-edges) { position: absolute; inset: 0; width: 100%; height: 100%; }
 :where(.kiln-graph-edge) { stroke: var(--kiln-graph-edge, color-mix(in srgb, currentColor 22%, transparent)); stroke-width: 1.2; transition: stroke 0.15s, opacity 0.15s; }
 :where(.kiln-graph-edge[data-hot]) { stroke: var(--kiln-graph-edge-hot, currentColor); stroke-width: 1.8; }
-:where(.kiln-graph-node) { cursor: pointer; outline: none; transition: opacity 0.15s; }
-:where(.kiln-graph-node) circle { fill: var(--kiln-graph-node, color-mix(in srgb, currentColor 55%, transparent)); stroke: var(--kiln-graph-halo, Canvas); stroke-width: 2; }
-:where(.kiln-graph-node[data-current]) circle { fill: var(--kiln-graph-node-current, currentColor); }
-:where(.kiln-graph-node:focus-visible) circle { stroke: var(--kiln-graph-node-current, currentColor); stroke-width: 3; }
-:where(.kiln-graph-label) { font-size: var(--kiln-graph-label-size, 11px); fill: var(--kiln-graph-label, currentColor); stroke: var(--kiln-graph-halo, Canvas); stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; pointer-events: none; transition: opacity 0.15s; }
-:where(.kiln-graph-label[data-current]) { font-weight: 600; }
+:where(.kiln-graph-node) { position: absolute; top: 50%; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--kiln-graph-label, currentColor); font-size: var(--kiln-graph-label-size, 11px); line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; touch-action: none; transform: translate(-50%, calc(var(--_kiln-graph-size) / -2)); transition: opacity 0.15s; }
+:where(.kiln-graph-node)::before { content: ""; width: var(--_kiln-graph-size); height: var(--_kiln-graph-size); border-radius: 50%; background: var(--kiln-graph-node, color-mix(in srgb, currentColor 55%, transparent)); box-shadow: 0 0 0 2px var(--kiln-graph-halo, Canvas); }
+:where(.kiln-graph-node[data-current]) { font-weight: 600; }
+:where(.kiln-graph-node[data-current])::before { background: var(--kiln-graph-node-current, currentColor); }
+:where(.kiln-graph-node:focus-visible) { outline: 2px solid var(--kiln-graph-node-current, currentColor); outline-offset: 2px; border-radius: 4px; }
+:where(.kiln-graph-label) { padding: 0 3px; border-radius: 3px; background: color-mix(in srgb, var(--kiln-graph-halo, Canvas) 85%, transparent); }
 :where(.kiln-graph-label[data-hidden]) { visibility: hidden; }
-:where(.kiln-graph[data-dim]) :is(.kiln-graph-node, .kiln-graph-edge, .kiln-graph-label):not([data-hot]) { opacity: var(--kiln-graph-dim, 0.25); }
+:where(.kiln-graph[data-dim]) :is(.kiln-graph-node, .kiln-graph-edge):not([data-hot]) { opacity: var(--kiln-graph-dim, 0.25); }
 @media (prefers-reduced-motion: reduce) { :where(.kiln-graph) * { transition: none; } }
+@media (forced-colors: active) {
+  :where(.kiln-graph) { forced-color-adjust: none; --kiln-graph-node-current: Highlight !important; --kiln-graph-edge: GrayText !important; --kiln-graph-edge-hot: Highlight !important; --kiln-graph-label: CanvasText !important; --kiln-graph-halo: Canvas !important; }
+  :where(.kiln-graph-node) { --kiln-graph-node: CanvasText !important; }
+}
