@@ -217,6 +217,46 @@ class Kiln::Content::CollectionTest < Kiln::TestCase
     assert_includes error.message, %(the same slug "a")
   end
 
+  test "an order replaces newest first: by each attribute in turn, nil last, then by slug" do
+    notes = write_notes(
+      "2026-01-01-zeta.md" => "---\nkind: concept\ntitle: Zeta\n---\n",
+      "alpha.md" => "---\nkind: concept\ntitle: Alpha\n---\n",
+      "tour.md" => "---\nkind: article\npart: 2\ntitle: The tour\n---\n",
+      "start.md" => "---\nkind: article\npart: 1\ntitle: Start here\n---\n",
+      "loose.md" => "---\ntitle: Alpha\n---\n",
+      "later.md" => "---\nkind: article\npart: 3\ndraft: true\n---\n"
+    )
+    assert_equal %w[zeta tour start loose alpha], notes.map(&:slug), "newest first, then by slug descending"
+
+    Kiln::Content.order(:notes, by: [ :kind, :part, :title ])
+    assert_equal %w[start tour alpha zeta loose], notes.map(&:slug)
+
+    Kiln::Content.order(:notes, by: :title)
+    assert_equal %w[alpha loose start tour zeta], notes.map(&:slug)
+    assert_raises(ArgumentError) { Kiln::Content.order(:notes, by: []) }
+
+    Kiln::Content.order(:notes, by: :part)
+    write_notes("2026-02-01-mixed.md" => "---\npart: two\n---\n")
+    error = assert_raises(ArgumentError) { Kiln::Content.collection(:notes).to_a }
+    assert_match "notes entries cannot be ordered by part", error.message
+  end
+
+  test "previous and next follow the order, optionally within entries that match" do
+    notes = write_notes(
+      "a.md" => "---\nkind: article\npart: 1\n---\n",
+      "b.md" => "---\nkind: concept\n---\n",
+      "c.md" => "---\nkind: article\npart: 2\n---\n"
+    )
+    Kiln::Content.order(:notes, by: [ :part, :slug ])
+
+    assert_equal [ nil, "c" ], [ notes.previous(notes.find("a")), notes.next("a")&.slug ]
+    assert_equal [ "c", nil ], [ notes.previous("b")&.slug, notes.next("b") ]
+    assert_equal [ nil, "c" ], [ notes.previous("a", within: { kind: "article" }), notes.next("a", within: { kind: "article" })&.slug ]
+    assert_nil notes.next("b", within: { kind: "article" }), "an entry outside within has no neighbours"
+    assert_equal "b", notes.next("c", within: { kind: /concept|article/ })&.slug
+    assert_nil notes.next("missing")
+  end
+
   test "works as a param source" do
     assert_equal [ { slug: "second" }, { slug: "first-post" } ], blog.map { { slug: it.slug } }
   end

@@ -65,6 +65,19 @@ module Kiln
 
       def wikilink_url(name) = wikilink_urls[name.to_s]
 
+      # Orders the collection with this name by attributes (frontmatter keys or Entry methods),
+      # instead of newest first. A nil value sorts after every other, and the slug breaks ties:
+      #
+      #   Kiln::Content.order(:wiki, by: [ :part, :title ])
+      def order(name, by:)
+        keys = Array(by).map(&:to_sym)
+        raise ArgumentError, "order :#{name} needs at least one attribute in by:" if keys.empty?
+
+        orders[name.to_s] = keys
+      end
+
+      def order_for(name) = orders[name.to_s]
+
       # One Markdown file anywhere, such as a README or CONTRIBUTING.md, as an entry with
       # frontmatter, html and source positions. Read again when the file changes, once per build.
       def file(path)
@@ -83,6 +96,7 @@ module Kiln
         @collections = {}
         @files = {}
         @wikilink_urls = {}
+        @orders = {}
       end
 
       private
@@ -96,6 +110,10 @@ module Kiln
 
         def wikilink_urls
           @wikilink_urls ||= {}
+        end
+
+        def orders
+          @orders ||= {}
         end
     end
   end

@@ -29,6 +29,10 @@ Added:
   once per page and carrying the request's CSP nonce. Nodes can be dragged, hovering highlights a
   node and its neighbours, and a click follows its link. Circles and labels never overlap and stay
   inside the box. Apps theme it with `--kiln-graph-*` custom properties. It has no dependencies.
+- `Kiln::Content.order(:wiki, by: [ :kind, :part, :title ])` sorts a collection by frontmatter
+  keys or entry methods instead of newest first. A missing value sorts last and the slug breaks
+  ties. `Collection#previous(entry)` and `Collection#next(entry)` return the neighbouring visible
+  entry in that order, and `within: { kind: "article" }` skips entries that do not match.
 
 Fixed:
 

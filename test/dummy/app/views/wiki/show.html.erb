@@ -2,6 +2,10 @@
 <main>
   <h1><%= @page.title %></h1>
   <%= @page.html %>
+  <nav aria-label="Pager">
+    <% if (previous = @wiki.previous(@page)) %><%= link_to "Previous: #{previous.title}", wiki_page_path(previous) %><% end %>
+    <% if (following = @wiki.next(@page)) %><%= link_to "Next: #{following.title}", wiki_page_path(following) %><% end %>
+  </nav>
   <% if @backlinks.any? %>
     <h2>Linked from</h2>
     <ul>

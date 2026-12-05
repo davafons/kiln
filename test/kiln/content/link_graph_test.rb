@@ -75,7 +75,7 @@ class Kiln::Content::LinkGraphTest < Kiln::TestCase
     svg = Nokogiri::HTML5(html).at_css("svg.kiln-graph")
 
     assert_equal "fsrs", svg["data-current"]
-    assert_equal %w[study-day fsrs card], JSON.parse(svg["data-kiln-graph"])["nodes"].pluck("id")
+    assert_equal %w[study-day card fsrs], JSON.parse(svg["data-kiln-graph"])["nodes"].pluck("id")
   end
 
   private

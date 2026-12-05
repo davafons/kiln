@@ -63,7 +63,7 @@ The first post.
 ```ruby
 posts = Kiln::Content.collection("blog")
 
-posts.all                     # visible entries, newest first
+posts.all                     # visible entries, newest first, or in the collection's order
 posts.find("hello")           # raises Kiln::Content::NotFound, which Rails maps to a 404
 posts.find_by(slug: "hello")  # or nil
 
@@ -90,6 +90,34 @@ end
 ```
 
 During a build each collection is read once. On a development server it is read again when a file in its directory is added, removed or changed.
+
+## Order
+
+A collection lists its entries newest first. `Kiln::Content.order` sorts one by frontmatter keys or entry methods instead, each key in turn. An entry without a value for a key sorts after the entries that have one, and the slug breaks ties:
+
+```ruby
+# config/initializers/wiki.rb
+Kiln::Content.order(:wiki, by: [ :kind, :part, :title ])
+```
+
+```markdown
+---
+title: Following a word
+kind: article
+part: 2
+---
+```
+
+`all`, `each`, `backlinks` and `graph` follow the order. `previous` and `next` return the visible entry before or after an entry or a slug, or `nil`. `within:` walks only the entries whose attributes match, compared with `===`, so a value can be a string, a regexp or a range:
+
+```ruby
+wiki = Kiln::Content.collection(:wiki)
+wiki.previous(page)                              # the entry before page, or nil
+wiki.next(page, within: { kind: "article" })     # the next article, skipping other kinds
+wiki.group_by { it[:kind] }                      # Enumerable keeps the order inside each group
+```
+
+Values of one key must compare with each other: an Integer `part` in one file and a String in another raise `ArgumentError`.
 
 ## HTML entries
 

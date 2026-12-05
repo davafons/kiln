@@ -143,6 +143,9 @@ class Kiln::BuildTest < Kiln::TestCase
     assert_includes card, %(<text x="1" y="5">[[not-a-link]]</text>)
     assert_includes card, %(<li><a href="/wiki/fsrs">FSRS</a></li>), "fsrs links to card, so card lists it"
 
+    assert_match %r{<a href="/wiki/study-day">Previous: Study day</a>\s*<a href="/wiki/fsrs">Next: FSRS</a>}, card, "the pager follows the wiki's order"
+    assert_match %r{<h2>Articles</h2>.*Study day.*<h2>Concepts</h2>.*Card.*FSRS}m, read("wiki.html")
+
     graph = JSON.parse(read("wiki/graph.json"))
     assert_equal %w[card fsrs study-day], graph["nodes"].map { it["slug"] }.sort
     assert_equal [ %w[card fsrs], %w[fsrs study-day] ], graph["edges"].map { [ it["from"], it["to"] ] }.sort
