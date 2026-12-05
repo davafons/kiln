@@ -9,6 +9,8 @@ The reference for `kiln:build` and `kiln:serve`: what a build does, what it writ
 | `RAILS_ENV=production bin/rails kiln:build` | Writes the site, and exits with status 1 on any error. `VERBOSE=1` shows the request log. |
 | `bin/rails kiln:serve` | Serves the output. Reads `PORT` (default 4000) and `BIND` (default `localhost`). |
 
+Both set [`KILN_BUILD`](/views#kiln_build) before the app boots.
+
 `kiln:serve` follows Cloudflare's default HTML handling. It applies the exact rules in `_redirects` first. `/x` serves the file `x` or `x.html`, and `/x/` serves `x/index.html`. `/x/` and `/x.html` redirect to `/x` with a 307, and `/x` redirects to `/x/` when only `x/index.html` exists. Unknown paths get `404.html`.
 
 ## Steps

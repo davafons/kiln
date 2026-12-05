@@ -64,9 +64,23 @@ JavaScript modules are found through the importmap, and the build fails when a p
 
 `sourceMappingURL` comments are removed from exported JavaScript and CSS.
 
+## KILN_BUILD
+
+`kiln:build` and `kiln:serve` set `ENV["KILN_BUILD"] = "1"` before the app boots. `Kiln.building?` is true only while pages render. `KILN_BUILD` is set for the whole process, so an app can read it in its configuration and routes. A route that only exists in development can exist in a build too:
+
+```ruby
+# config/routes.rb
+if Rails.env.local? || ENV["KILN_BUILD"]
+  get "wiki", to: "wiki#index", as: :wiki
+  get "wiki/:slug", to: "wiki#show", as: :wiki_page
+end
+```
+
+When the command names a kiln task, `KILN_BUILD` is set as Kiln loads, so `config/application.rb` sees it after `Bundler.require`. A task of your own that runs `kiln:build`, such as `task site: "kiln:build"`, gets it later: before the app's environment files, initializers and routes load, but after `config/application.rb`.
+
 ## Development middleware
 
-Development middleware that injects markup into every response stops the build before it renders anything. That applies to Hotwire Spark, web-console, rack-mini-profiler and rack-livereload. Building with `RAILS_ENV=production` avoids the problem. To build in development too, load the gem only under `bin/rails server`:
+Development middleware that injects markup into every response stops the build before it renders anything. That applies to Hotwire Spark, web-console, rack-mini-profiler and rack-livereload. Building with `RAILS_ENV=production` avoids the problem. To build in development too, keep the gem out of `Bundler.require` and load it only when no build runs:
 
 ```ruby
 # Gemfile
@@ -77,11 +91,13 @@ end
 
 ```ruby
 # config/application.rb, after Bundler.require
-if Rails.env.development? && defined?(Rails::Server)
+if Rails.env.development? && !ENV["KILN_BUILD"]
   require "action_cable/engine"
   require "hotwire-spark"
 end
 ```
+
+`defined?(Rails::Server)` in place of `!ENV["KILN_BUILD"]` loads the gem only under `bin/rails server`, which also leaves it out of the console and tests.
 
 ## Editor markup
 

@@ -1,5 +1,10 @@
 require "rails/railtie"
 
+# Apps gate development-only routes and gems on KILN_BUILD. When the command runs a kiln task it is
+# set as Kiln loads, so config/application.rb sees it after Bundler.require. The tasks also set it
+# for a task that invokes them.
+ENV["KILN_BUILD"] = "1" if defined?(Rake.application) && Rake.application.top_level_tasks.any? { it.start_with?("kiln:") }
+
 module Kiln
   class Railtie < ::Rails::Railtie
     # config/kiln.rb holds Kiln.configure and Kiln.pages. Param sources are lambdas, so loading it

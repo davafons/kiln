@@ -8,8 +8,13 @@ namespace :kiln do
     ENV["SECRET_KEY_BASE_DUMMY"] ||= "1"
   end
 
+  # See lib/kiln/railtie.rb. Set before :environment, so a task that runs kiln:build gets it too.
+  task :build_flag do
+    ENV["KILN_BUILD"] = "1"
+  end
+
   desc "Render every page into the output directory"
-  task build: [ :secret_key_base, :environment ] do
+  task build: [ :build_flag, :secret_key_base, :environment ] do
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     build = Kiln::Build.new
     # One log line per request buries the report. Warnings and errors still show; VERBOSE=1 shows all.

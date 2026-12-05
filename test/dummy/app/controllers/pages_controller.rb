@@ -5,6 +5,7 @@ class PagesController < ApplicationController
   def search; end
   def private_page; end
   def contact; end
+  def dev_notes; end
 
   def health
     render json: { status: "ok", posts: Post.all.size }
