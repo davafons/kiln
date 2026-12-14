@@ -9,7 +9,7 @@ Use jj for version control; preserve unrelated work and never use mutating Git c
 - Builds never write to `public/assets`: a precompile goes to a temp dir, so a dev server of the same app can run during a build.
 - Output must stay byte-stable. HTML edits such as CSRF stripping work on strings; never re-serialize a document through Nokogiri.
 - Keep the configuration small: add an option only when a site using Kiln needs it.
-- `kiln/content` and `kiln/test_helper` stay outside the Zeitwerk loader: production eager loading must not require commonmarker or Minitest.
+- `kiln/content`, `kiln/test_helper`, `kiln/cli` and `kiln/generator` stay outside the Zeitwerk loader: production eager loading must not require commonmarker, Minitest or the CLI.
 - `test/dummy` is the integration fixture. Its routes feed the coverage check, so every new route needs a param source, a skip, or no params.
 - Run `bin/lint` and `bin/test` for code changes. `test/kiln/tasks_test.rb` runs the rake tasks in a production subprocess. The randomized path tests take `KILN_FUZZ_ROUNDS` for more rounds, and `bin/test --seed N` replays a failure. `bin/house-rules` enforces the writing rules a grep can decide. `bin/browser-test` runs the Playwright specs in `test/browser` for the inlined scripts against `test/dummy`; run it when `lib/kiln/content/link_graph.js` or `.css` changes.
 - Releases publish from a `vX.Y.Z` tag through trusted publishing. Never run `gem push`, and never tag without the user's approval.

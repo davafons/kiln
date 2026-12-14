@@ -19,8 +19,10 @@ Gem::Specification.new do |spec|
   spec.metadata["allowed_push_host"] = "https://rubygems.org"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
-    Dir["lib/**/*", "LICENSE", "README.md", "CHANGELOG.md"]
+    Dir["exe/**/*", "lib/**/*", "LICENSE", "README.md", "CHANGELOG.md"]
   end
+  spec.bindir = "exe"
+  spec.executables = [ "kiln" ]
 
   spec.add_dependency "railties", ">= 8.1"
   spec.add_dependency "actionpack", ">= 8.1"

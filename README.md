@@ -25,7 +25,19 @@ Kiln sends a GET request through Rack for every route of a Rails app and writes 
 
 Kiln needs Ruby 4.0 or later and Rails 8.1 or later. It is at an early version, and the [changelog](CHANGELOG.md) lists breaking changes.
 
-## Build a site
+## Start a new site
+
+`kiln new` writes the smallest Rails 8.1 app that builds with Kiln (`railties` and `actionpack`, without ActiveRecord or an asset pipeline):
+
+```sh
+gem install kiln
+kiln new my-site            # bare static site
+kiln new docs --docs        # Markdown docs site with sidebar, table of contents and pager
+```
+
+Optional flags: `--markdown`, `--tailwind`, `--hotwire`, `--url URL`, `--force`.
+
+## Add Kiln to an existing app
 
 ```ruby
 # Gemfile

@@ -8,6 +8,7 @@ loader.ignore("#{__dir__}/kiln/railtie.rb")
 # Optional parts, loaded with an explicit require so eager loading never pulls in their gems.
 loader.ignore("#{__dir__}/kiln/content.rb", "#{__dir__}/kiln/content")
 loader.ignore("#{__dir__}/kiln/test_helper.rb")
+loader.ignore("#{__dir__}/kiln/cli.rb", "#{__dir__}/kiln/generator.rb")
 loader.inflector.inflect("strip_csrf" => "StripCSRF")
 loader.setup
 

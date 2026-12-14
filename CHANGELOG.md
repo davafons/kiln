@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+Added:
+
+- `kiln new PATH` CLI generator (`exe/kiln`) writes the smallest Rails 8.1 app that builds with
+  Kiln (`railties` and `actionpack`, no database or asset pipeline). Supports `--docs`,
+  `--markdown`, `--tailwind`, `--hotwire`, `--url URL` and `--force`.
+- `rouge` is now optional in `kiln/content`: without it, fenced code blocks render as plain
+  `<pre><code>` while keeping `data-language` and `data-md-source`.
+
+Fixed:
+
+- `Kiln::Assets` and `Kiln::Assets::Compiler` now work in Rails apps without Propshaft
+  (`config.assets` absent), instead of raising `NoMethodError` or re-loading Rake tasks in a loop.
+
 ## 0.3.0 (2026-12-05)
 
 Added:
