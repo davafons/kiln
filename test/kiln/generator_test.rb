@@ -129,8 +129,17 @@ class Kiln::GeneratorTest < Kiln::TestCase
     end
 
     def run_in_app(dir, cmd:, **env)
+      gem_path = Gem.path.join(File::PATH_SEPARATOR)
+      gem_home = Gem.dir
       Bundler.with_unbundled_env do
-        env = { "SECRET_KEY_BASE" => nil, "RAILS_MASTER_KEY" => nil, "KILN_BUILD" => nil, **env }
+        env = {
+          "GEM_HOME" => gem_home,
+          "GEM_PATH" => gem_path,
+          "SECRET_KEY_BASE" => nil,
+          "RAILS_MASTER_KEY" => nil,
+          "KILN_BUILD" => nil,
+          **env
+        }
         output, status = Open3.capture2e(env, *cmd, chdir: dir.to_s)
         [ output, status.exitstatus ]
       end
