@@ -85,6 +85,17 @@ class Kiln::AssetsTest < Kiln::TestCase
     assert_equal "a();\n", tmp_output.join("assets/a.js").read
   end
 
+  test "does nothing when the app has no asset pipeline" do
+    app = Struct.new(:config).new(Object.new)
+    writer = Kiln::Writer.new(tmp_output, report: @report)
+    page "index.html", %(<link rel="stylesheet" href="/style.css">)
+
+    assert_nothing_raised do
+      Kiln::Assets.new(renderer: StubRenderer.new({}), writer:, host: "localhost", report: @report, app:).export
+    end
+    assert_empty @report.errors
+  end
+
   test "precompile decision" do
     assets = ActiveSupport::OrderedOptions.new
     assets.manifest_path = tmp_output.join("assets/.manifest.json")

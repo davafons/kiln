@@ -17,6 +17,8 @@ module Kiln
     end
 
     def export
+      return unless configured?
+
       queue = referenced_paths
       seen = Set.new
 
@@ -86,6 +88,10 @@ module Kiln
         uri.path if uri.path&.start_with?("#{prefix}/")
       rescue URI::Error
         nil
+      end
+
+      def configured?
+        @app.config.respond_to?(:assets) && @app.config.assets
       end
 
       def prefix

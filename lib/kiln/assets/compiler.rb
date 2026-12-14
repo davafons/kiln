@@ -12,6 +12,8 @@ module Kiln
         # dynamically, still runs the build steps hooked into assets:precompile (tailwindcss:build,
         # javascript:build, css:build), so a development build never ships stale bundles.
         def run(app)
+          return unless assets?(app)
+
           cleanup = precompile?(app) ? compile(app) : build_bundles(app)
           check_builds!(app)
           cleanup
@@ -20,10 +22,14 @@ module Kiln
           raise
         end
 
+        def assets?(app)
+          app.config.respond_to?(:assets) && app.config.assets
+        end
+
         # A compiled public/assets is ignored: it can be older than the source, and a build must ship
         # the assets the source compiles to now.
         def precompile?(app)
-          assets = app.config.respond_to?(:assets) && app.config.assets
+          assets = assets?(app)
           return false unless assets.respond_to?(:server) && assets.manifest_path
 
           !assets.server
@@ -68,7 +74,7 @@ module Kiln
 
           def precompile_task(app)
             require "rake"
-            app.load_tasks unless Rake::Task.task_defined?("assets:precompile")
+            app.load_tasks unless Rake::Task.task_defined?("assets:precompile") || Rake::Task.task_defined?("environment")
             Rake::Task["assets:precompile"] if Rake::Task.task_defined?("assets:precompile")
           end
 
