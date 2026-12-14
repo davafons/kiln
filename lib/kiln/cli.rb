@@ -11,10 +11,7 @@ module Kiln
         kiln help
 
       Options for `kiln new`:
-        --docs        Markdown docs site with sidebar, table of contents and pager (implies --markdown)
-        --markdown    Enable kiln/content with commonmarker
-        --tailwind    Add propshaft and tailwindcss-rails
-        --hotwire     Add propshaft, importmap-rails, turbo-rails and stimulus-rails
+        --docs        Generate Markdown documentation (the default)
         --url URL     Set config.url in config/kiln.rb
         --force       Overwrite existing files in PATH
     TEXT
@@ -48,13 +45,10 @@ module Kiln
 
     private
       def run_new(argv)
-        options = { docs: false, markdown: false, tailwind: false, hotwire: false, url: nil, force: false }
+        options = {}
         parser = OptionParser.new do |opts|
           opts.banner = USAGE
-          opts.on("--docs") { options[:docs] = true }
-          opts.on("--markdown") { options[:markdown] = true }
-          opts.on("--tailwind") { options[:tailwind] = true }
-          opts.on("--hotwire") { options[:hotwire] = true }
+          opts.on("--docs") { }
           opts.on("--url URL") { options[:url] = it }
           opts.on("--force") { options[:force] = true }
           opts.on("-h", "--help") do

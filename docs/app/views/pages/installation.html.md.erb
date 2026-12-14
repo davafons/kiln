@@ -4,29 +4,18 @@ This page creates a minimal Kiln site or adds Kiln to an existing Rails app. The
 
 ## Start a new site
 
-`kiln new` writes the smallest Rails 8.1 app that builds with Kiln (`railties` and `actionpack`, with no database or asset pipeline):
-
 ```sh
 gem install kiln
-kiln new my-site
-kiln new docs --docs
-```
-
-Available flags:
-
-- `--docs`: Markdown documentation site using `Kiln::Content` with sidebar navigation, on-page table of contents and previous/next links (implies `--markdown`).
-- `--markdown`: add `commonmarker` and load `kiln/content`.
-- `--tailwind`: add `propshaft`, `tailwindcss-rails` and `app/assets/builds/.keep`.
-- `--hotwire`: add `propshaft`, `importmap-rails`, `turbo-rails` and `stimulus-rails`.
-- `--url URL`: set `config.url` in `config/kiln.rb`.
-- `--force`: overwrite existing files in the target directory.
-
-```sh
+kiln new docs
 cd docs
 bundle install
 bin/rails server
 RAILS_ENV=production bin/rails kiln:build
 ```
+
+Edit `content/docs/index.md` for the home page and add one Markdown file per chapter. Set `title` and `order` in frontmatter to control the navigation.
+
+Use `--url URL` to set the public URL or `--force` to overwrite scaffold files.
 
 ## Add Kiln to an existing app
 

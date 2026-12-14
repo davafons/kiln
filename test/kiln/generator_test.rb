@@ -37,88 +37,39 @@ class Kiln::GeneratorTest < Kiln::TestCase
     assert_equal 0, Kiln::CLI.run([ "new", dir.to_s, "--force" ], out: StringIO.new, err: StringIO.new)
   end
 
-  test "writes only the requested optional files and gems" do
-    bare = tmp_output.join("bare-site")
-    Kiln::Generator.new(bare).call
+  test "generates Markdown docs with only three direct dependencies" do
+    dir = tmp_output.join("docs")
+    assert_equal 0, Kiln::CLI.run([ "new", dir.to_s, "--docs", "--url", "https://docs.example" ],
+      out: StringIO.new, err: StringIO.new)
 
-    gemfile = bare.join("Gemfile").read
-    assert_includes gemfile, 'gem "railties"'
-    assert_includes gemfile, 'gem "actionpack"'
-    assert_not_includes gemfile, 'gem "rails"'
-    assert_not_includes gemfile, "propshaft"
-    assert_not_includes gemfile, "commonmarker"
-    assert bare.join("bin/rails").executable?
-    assert bare.join("app/views/pages/home.html.erb").file?
-    assert_not bare.join("config/boot.rb").exist?
-    assert_not bare.join("config/environments").exist?
-
-    markdown = tmp_output.join("md-site")
-    Kiln::Generator.new(markdown, markdown: true, url: "https://md.example").call
-    assert_includes markdown.join("Gemfile").read, 'gem "commonmarker"'
-    assert_includes markdown.join("config/application.rb").read, 'require "kiln/content"'
-    assert_includes markdown.join("config/kiln.rb").read, 'config.url = "https://md.example"'
-    assert markdown.join("app/views/pages/home.html.md").file?
-
-    tailwind = tmp_output.join("tw-site")
-    Kiln::Generator.new(tailwind, tailwind: true).call
-    assert_includes tailwind.join("Gemfile").read, 'gem "propshaft"'
-    assert_includes tailwind.join("Gemfile").read, 'gem "tailwindcss-rails"'
-    assert tailwind.join("app/assets/builds/.keep").file?
-    assert_includes tailwind.join(".gitignore").read, "!/app/assets/builds/.keep"
+    assert_equal %w[kiln commonmarker puma], dir.join("Gemfile").read.scan(/^gem "([^"]+)"/).flatten
+    assert_includes dir.join("config/kiln.rb").read, 'config.url = "https://docs.example"'
+    assert dir.join("bin/rails").executable?
+    assert_equal [ "index.md" ], dir.join("content/docs").children.map { it.basename.to_s }
   end
 
-  test "a generated bare site builds and passes its tests without rails or propshaft" do
-    dir = generate_with_local_kiln("bare-app")
+  test "a generated docs site exports Markdown pages and navigation" do
+    dir = generate_with_local_kiln("docs-app")
+    dir.join("content/docs/install.md").write("---\ntitle: Installation\n---\n\n# Installation\n\n[Home](/)\n")
 
     output, status = run_in_app(dir, "RAILS_ENV" => "production", cmd: [ "bundle", "exec", "bin/rails", "kiln:build" ])
     assert_equal 0, status, output
     assert_includes output, "Kiln build succeeded"
-    assert dir.join("dist/index.html").file?
-    assert dir.join("dist/404.html").file?
 
-    output, status = run_in_app(dir, cmd: [ "bundle", "exec", "bin/rails", "test" ])
-    assert_equal 0, status, output
-    assert_includes output, "0 failures, 0 errors"
-  end
+    home = Nokogiri::HTML5(dir.join("dist/index.html").read)
+    assert_equal "Documentation", home.at_css("main h1").text
+    assert_equal "Installation", home.at_css('nav a[href="/install"]').text
 
-  test "a generated docs site builds and passes its tests without rails, propshaft or rouge" do
-    dir = generate_with_local_kiln("docs-app", docs: true)
-
-    assert_not_includes dir.join("Gemfile.lock").read, "propshaft"
-    assert_not_includes dir.join("Gemfile.lock").read, "activerecord"
-    assert_not_includes dir.join("Gemfile.lock").read, "rouge"
-
-    output, status = run_in_app(dir, "RAILS_ENV" => "production", cmd: [ "bundle", "exec", "bin/rails", "kiln:build" ])
-    assert_equal 0, status, output
-    assert_includes output, "Kiln build succeeded"
-    assert dir.join("dist/index.html").file?
-    assert dir.join("dist/getting-started.html").file?
-    assert dir.join("dist/docs.css").file?
-    assert dir.join("dist/404.html").file?
-
-    output, status = run_in_app(dir, cmd: [ "bundle", "exec", "bin/rails", "test" ])
-    assert_equal 0, status, output
-    assert_includes output, "0 failures, 0 errors"
-  end
-
-  test "a generated docs site with hotwire compiles and exports assets" do
-    dir = generate_with_local_kiln("hotwire-docs", docs: true, hotwire: true)
-
-    output, status = run_in_app(dir, "RAILS_ENV" => "production", cmd: [ "bundle", "exec", "bin/rails", "kiln:build" ])
-    assert_equal 0, status, output
-    assert_includes output, "Kiln build succeeded"
-    assert Dir[dir.join("dist/assets/application-*.js")].any?
-    assert Dir[dir.join("dist/assets/turbo*.js")].any?
-
-    output, status = run_in_app(dir, cmd: [ "bundle", "exec", "bin/rails", "test" ])
-    assert_equal 0, status, output
-    assert_includes output, "0 failures, 0 errors"
+    install = Nokogiri::HTML5(dir.join("dist/install.html").read)
+    assert_equal "Home", install.at_css('main a[href="/"]').text
+    assert_equal "/install", install.at_css('nav a[aria-current="page"]')["href"]
+    assert_not dir.join("dist/index/index.html").exist?
   end
 
   private
-    def generate_with_local_kiln(name, **options)
+    def generate_with_local_kiln(name)
       dir = tmp_output.join(name)
-      Kiln::Generator.new(dir, **options).call
+      Kiln::Generator.new(dir).call
 
       gemfile = dir.join("Gemfile")
       gemfile.write(gemfile.read.sub(/^gem "kiln".*$/, %(gem "kiln", path: #{REPO_ROOT.inspect})))

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 (2026-12-14)
+
+- `kiln new PATH` generates a Markdown documentation app with one home page and chapter navigation.
+  Generated apps use Kiln, Commonmarker and Puma for local preview. The `--docs` flag is still accepted.
+- The generator flags `--markdown`, `--tailwind` and `--hotwire` have been removed. Existing apps can
+  still use these integrations.
+- The generator tests preserve the bundle's gem paths when checking generated apps in a subprocess.
+
 ## 0.4.0 (2026-12-14)
 
 Added:

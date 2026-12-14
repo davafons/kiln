@@ -27,15 +27,18 @@ Kiln needs Ruby 4.0 or later and Rails 8.1 or later. It is at an early version, 
 
 ## Start a new site
 
-`kiln new` writes the smallest Rails 8.1 app that builds with Kiln (`railties` and `actionpack`, without ActiveRecord or an asset pipeline):
+`kiln new` creates a Rails app that publishes Markdown from `content/docs/` with page navigation.
 
 ```sh
 gem install kiln
-kiln new my-site            # bare static site
-kiln new docs --docs        # Markdown docs site with sidebar, table of contents and pager
+kiln new docs
+cd docs
+bundle install
+bin/rails server
+RAILS_ENV=production bin/rails kiln:build
 ```
 
-Optional flags: `--markdown`, `--tailwind`, `--hotwire`, `--url URL`, `--force`.
+Edit `content/docs/index.md` for the home page and add one file per chapter. Frontmatter can set `title` and `order`. Use `--url URL` to set the public URL or `--force` to overwrite scaffold files.
 
 ## Add Kiln to an existing app
 
