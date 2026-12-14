@@ -1,4 +1,6 @@
-class PagesController < ApplicationController
+class PagesController < ActionController::Base
+  layout "application"
+
   def show
     @page = Docs.page(params[:slug]) or raise ActionController::RoutingError, "No page #{params[:slug]}"
     render @page.template

@@ -1,7 +1,5 @@
-require_relative "boot"
-
+require "bundler/setup"
 require "rails"
-require "active_model/railtie"
 require "action_controller/railtie"
 require "action_view/railtie"
 
@@ -19,6 +17,16 @@ end
 module Docs
   class Application < Rails::Application
     config.load_defaults Rails::VERSION::STRING.to_f
-    config.autoload_lib(ignore: %w[assets tasks])
+    config.enable_reloading = Rails.env.development?
+    config.eager_load = Rails.env.production?
+    config.consider_all_requests_local = !Rails.env.production?
+    config.action_controller.perform_caching = Rails.env.production?
+    config.log_level = :warn if Rails.env.production?
+    config.active_support.deprecation = Rails.env.test? ? :stderr : :log unless Rails.env.production?
+
+    if defined?(Hotwire::Spark)
+      config.action_cable.cable = { "adapter" => "async" }
+      config.hotwire.spark.html_extensions += %w[md]
+    end
   end
 end

@@ -3,7 +3,8 @@ source "https://rubygems.org"
 # Kiln's documentation site: a Rails app that Kiln renders to static files, styled with lostcoords-ui.
 # It uses the Kiln in this repository, so every change to Kiln is also built on a real site.
 
-gem "rails", "~> 8.1.0"
+gem "railties", "~> 8.1"
+gem "actionpack", "~> 8.1"
 gem "propshaft"
 gem "importmap-rails"
 gem "turbo-rails"
