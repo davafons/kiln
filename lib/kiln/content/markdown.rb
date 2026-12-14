@@ -32,17 +32,27 @@ module Kiln
         html.delete_prefix("<p>").delete_suffix("</p>\n")
       end
 
-      # Swaps a code block for raw HTML highlighted by Rouge, with CSS classes and no inline styles.
-      # data-language keeps the fence's language as written, also when Rouge has no lexer for it.
+      # Swaps a code block for raw HTML. With Rouge loaded, highlights with CSS classes and no
+      # inline styles; without it, renders plain escaped code. data-language keeps the fence's
+      # language as written, also when Rouge has no lexer for it.
       def self.highlight(node, sourcepos:)
         code = node.string_content
         language = node.fence_info.split.first.to_s
-        lexer = Rouge::Lexer.find_fancy(language, code) || Rouge::Lexers::PlainText.new
         attributes = +""
         attributes << %( data-language="#{ERB::Util.html_escape(language)}") unless language.empty?
         attributes << %( data-sourcepos="%d:%d-%d:%d") % node.source_position.values_at(:start_line, :start_column, :end_line, :end_column) if sourcepos
-        html = %(<pre class="highlight #{lexer.tag}"#{attributes}><code>#{Rouge::Formatters::HTML.new.format(lexer.lex(code))}</code></pre>\n)
+        html =
+          if rouge?
+            lexer = Rouge::Lexer.find_fancy(language, code) || Rouge::Lexers::PlainText.new
+            %(<pre class="highlight #{lexer.tag}"#{attributes}><code>#{Rouge::Formatters::HTML.new.format(lexer.lex(code))}</code></pre>\n)
+          else
+            %(<pre#{attributes}><code>#{ERB::Util.html_escape(code)}</code></pre>\n)
+          end
         node.replace(Commonmarker::Node.new(:html_block, literal: html))
+      end
+
+      def self.rouge?
+        defined?(::Rouge)
       end
     end
 

@@ -7,7 +7,7 @@ Kiln's Markdown layer renders Markdown views and reads directories of Markdown a
 ```ruby
 # Gemfile
 gem "commonmarker"
-gem "rouge"
+gem "rouge" # optional, for syntax highlighting
 ```
 
 ```ruby
@@ -15,7 +15,7 @@ gem "rouge"
 require "kiln/content"
 ```
 
-An app that does not require `kiln/content` never loads commonmarker or Rouge.
+An app that does not require `kiln/content` never loads commonmarker or Rouge. Without `rouge`, fenced code blocks render as plain `<pre><code>` and keep `data-language`.
 
 ## Markdown views
 

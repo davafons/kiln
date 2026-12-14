@@ -1,14 +1,20 @@
 # Kiln content layer: Markdown views (.html.md, .html.md.erb), collections of Markdown and HTML
 # files with YAML frontmatter, and single files. Optional and independent of the exporter, so
 # server-rendered Rails apps can use it too. Load it with `require "kiln/content"` after adding the
-# commonmarker and rouge gems. The content page of the docs (docs/app/views/pages/content.html.md)
-# describes every feature; comments here cover only what the code does not show.
+# commonmarker gem (and optionally rouge for syntax highlighting). The content page of the docs
+# (docs/app/views/pages/content.html.md) describes every feature; comments here cover only what the
+# code does not show.
 begin
   require "commonmarker"
-  require "rouge"
 rescue LoadError => error
-  raise LoadError, "kiln/content needs the commonmarker and rouge gems. " \
-    "Add `gem \"commonmarker\"` and `gem \"rouge\"` to your Gemfile. (#{error.message})"
+  raise LoadError, "kiln/content needs the commonmarker gem. " \
+    "Add `gem \"commonmarker\"` to your Gemfile. (#{error.message})"
+end
+
+begin
+  require "rouge"
+rescue LoadError
+  # Rouge is optional. Without it, fenced code blocks render as plain <pre><code>.
 end
 
 require "kiln"

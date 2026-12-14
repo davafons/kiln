@@ -41,6 +41,15 @@ class Kiln::Content::MarkdownTest < Kiln::TestCase
     assert_includes Kiln::Content::Markdown.render("```a\"b x\nx\n```\n"), %(data-language="a&quot;b")
   end
 
+  test "renders plain escaped code blocks with language and source position when rouge is not loaded" do
+    replace_method(Kiln::Content::Markdown, :rouge?, -> { false }) do
+      html = Kiln::Content::Markdown.render("```ruby\na < b\n```\n", path: Rails.root.join("content/a.md"))
+
+      assert_equal %(<pre data-language="ruby" data-md-source="content/a.md:1:1-3:3"><code>a &lt; b\n</code></pre>\n), html
+      assert_equal %(<pre><code>x\n</code></pre>\n), Kiln::Content::Markdown.render("```\nx\n```\n")
+    end
+  end
+
   test ".md views render through the layout" do
     html = view.render(template: "pages/about", layout: "layouts/simple")
 
